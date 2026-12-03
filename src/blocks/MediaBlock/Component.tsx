@@ -62,13 +62,11 @@ export const MediaBlock: React.FC<Props> = (props) => {
       )}
       {caption && (
         <div
-          className={cn(
-            'mt-6',
-            {
-              container: !disableInnerContainer,
-            },
-            captionClassName,
-          )}
+          className={
+            isDocument
+              ? 'mt-3 max-w-xl'
+              : cn('mt-6', { container: !disableInnerContainer }, captionClassName)
+          }
         >
           <RichText data={caption} enableGutter={false} />
         </div>
