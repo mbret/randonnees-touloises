@@ -2,9 +2,18 @@ import { test, expect, type APIRequestContext, type Page } from '@playwright/tes
 
 const BASE_URL = 'http://localhost:3000'
 
-/** Routes a link must never prefetch: each prefetch is a function run for nothing. */
+/** An uploaded file that a footer link points at, as an editor links a PDF. */
+const FILE_PATH = '/api/media/file/reglement-interieur.pdf'
+
+/**
+ * Routes a link must never prefetch: each prefetch is a function run for
+ * nothing, and for a file a download of the whole file.
+ */
 const isNeverPrefetched = (pathname: string) =>
-  pathname === '/search' || pathname === '/admin' || pathname.startsWith('/admin/')
+  pathname === '/search' ||
+  pathname === '/admin' ||
+  pathname.startsWith('/admin/') ||
+  pathname === FILE_PATH
 
 /** Every request the page makes to a never-prefetched route, from the moment this is called. */
 const recordPrefetches = (page: Page) => {
@@ -48,6 +57,7 @@ test.describe('Prefetching', () => {
     await setFooterNavItems(request, [
       ...originalNavItems,
       { link: { type: 'custom', url: '/admin', label: 'Admin' } },
+      { link: { type: 'custom', url: FILE_PATH, label: 'Règlement intérieur (PDF)' } },
     ])
   })
 
@@ -55,20 +65,34 @@ test.describe('Prefetching', () => {
     await setFooterNavItems(request, originalNavItems)
   })
 
-  test('a page load, scrolled to the bottom, prefetches neither /admin nor /search', async ({
+  test('a page load, scrolled to the bottom, prefetches neither /admin, /search nor a file', async ({
     page,
   }) => {
     const prefetches = recordPrefetches(page)
 
+    /* The footer's own « Politique de confidentialité » is prefetched when it
+     * comes into view. Until then, no prefetch of a footer link has run, and an
+     * empty list proves nothing. */
+    const footerPrefetched = page.waitForRequest(
+      (request) =>
+        new URL(request.url()).pathname === '/privacy' &&
+        request.headers()['next-router-prefetch'] !== undefined,
+    )
+
     await page.goto(BASE_URL)
 
-    /* Both links on screen, or the test could pass by never showing them. */
+    /* Every link on screen, or the test could pass by never showing them. */
     await expect(page.getByRole('banner').getByRole('link', { name: 'Recherche' })).toBeVisible()
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     const admin = page.getByRole('contentinfo').getByRole('link', { name: 'Admin' })
     await expect(admin).toBeInViewport()
     await expect(admin).toHaveAttribute('href', '/admin')
+    const file = page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Règlement intérieur (PDF)' })
+    await expect(file).toBeInViewport()
 
+    await footerPrefetched
     await page.waitForLoadState('networkidle')
 
     expect(prefetches).toEqual([])
