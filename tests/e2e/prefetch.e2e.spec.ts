@@ -73,11 +73,18 @@ test.describe('Prefetching', () => {
     /* The footer's own « Politique de confidentialité » is prefetched when it
      * comes into view. Until then, no prefetch of a footer link has run, and an
      * empty list proves nothing. */
-    const footerPrefetched = page.waitForRequest(
-      (request) =>
-        new URL(request.url()).pathname === '/privacy' &&
-        request.headers()['next-router-prefetch'] !== undefined,
-    )
+    const footerPrefetched = page
+      .waitForRequest(
+        (request) =>
+          new URL(request.url()).pathname === '/privacy' &&
+          request.headers()['next-router-prefetch'] !== undefined,
+        { timeout: 15_000 },
+      )
+      .catch(() => {
+        throw new Error(
+          'No footer link was prefetched. Next prefetches only in a production build.',
+        )
+      })
 
     await page.goto(BASE_URL)
 

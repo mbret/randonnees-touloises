@@ -65,6 +65,15 @@ describe('MediaBlock', () => {
     expect(screen.queryByRole('link')).toBeNull()
   })
 
+  it('draws an upload without a MIME type as a picture', () => {
+    draw(
+      upload({ alt: 'Ancien logo', filename: 'logo', mimeType: null, url: '/api/media/file/logo' }),
+    )
+
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(document.querySelector('img')).toBeTruthy()
+  })
+
   it('still draws a video as a video', () => {
     draw(
       upload({
