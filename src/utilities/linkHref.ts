@@ -20,11 +20,8 @@ const slugOf = (value: unknown): string | null => {
   return typeof slug === 'string' && slug ? slug : null
 }
 
-/**
- * An upload has no slug: its address is its file's, tagged with `updatedAt` as
- * every other link to a file is, so a replaced file is asked for under a new URL.
- */
-const fileOf = (value: unknown): string | null => {
+/** The address of a populated upload's file, or `null` for a bare id. */
+export const uploadHref = (value: unknown): string | null => {
   if (!value || typeof value !== 'object' || !('url' in value)) return null
 
   const { updatedAt, url } = value as { updatedAt?: unknown; url?: unknown }
@@ -47,20 +44,20 @@ const fileOf = (value: unknown): string | null => {
  * query to have asked for a depth of at least 1. Unresolved, it falls back to
  * the address field, exactly as rendering does.
  */
-export const linkHref = ({ reference, type, url }: LinkLike): string | null => {
-  if (type === 'reference' && reference?.relationTo === 'media') {
-    const file = fileOf(reference.value)
+export const linkHref = ({ reference, type, url }: LinkLike): string | null =>
+  (type === 'reference' && reference ? referenceHref(reference) : null) ?? url ?? null
 
-    if (file) return file
-  } else if (type === 'reference' && reference) {
-    const slug = slugOf(reference.value)
+const referenceHref = ({
+  relationTo,
+  value,
+}: NonNullable<LinkLike['reference']>): string | null => {
+  if (relationTo === 'media') return uploadHref(value)
 
-    if (slug) {
-      const prefix = servedFromRoot.includes(reference.relationTo) ? '' : `/${reference.relationTo}`
+  const slug = slugOf(value)
 
-      return `${prefix}/${slug}`
-    }
-  }
+  if (!slug) return null
 
-  return url ?? null
+  const prefix = servedFromRoot.includes(relationTo) ? '' : `/${relationTo}`
+
+  return `${prefix}/${slug}`
 }

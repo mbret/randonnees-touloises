@@ -23,7 +23,7 @@ import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { cn } from '@/components/ui'
 import { postPath } from '@/utilities/postPath'
-import { getMediaUrl } from '@/utilities/getMediaUrl'
+import { uploadHref } from '@/utilities/linkHref'
 
 type NodeTypes =
   | DefaultNodeTypes
@@ -31,15 +31,13 @@ type NodeTypes =
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value, relationTo } = linkNode.fields.doc!
-  if (typeof value !== 'object') {
-    throw new Error('Expected value to be an object')
-  }
-  // Media has no slug: its link is the path the upload adapter serves, which is
-  // the same locally and from the bucket. `updatedAt` is only there when the
-  // reference was populated deeply enough, and it is the cache tag that keeps a
-  // replaced file from being served from a cache, so pass it when it is.
-  if (relationTo === 'media')
-    return getMediaUrl(String(value.url ?? ''), value.updatedAt as string | undefined)
+
+  /* A document read at depth 0, as the home page's agenda reads events, holds
+   * a bare id. `#` is Payload's own fallback, and it keeps one such link from
+   * failing the whole page. */
+  if (!value || typeof value !== 'object') return '#'
+
+  if (relationTo === 'media') return uploadHref(value) ?? '#'
 
   const slug = String(value.slug)
 

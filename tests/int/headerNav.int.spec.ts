@@ -78,8 +78,6 @@ describe('linkHref', () => {
     expect(linkHref({ reference: { relationTo: 'pages', value: 7 }, type: 'reference' })).toBeNull()
   })
 
-  /* An upload has no slug: a link to a PDF lands on the file itself, tagged with
-   * its revision so a replaced file is not answered from a cache. */
   it('resolves an upload reference to its file, tagged with its revision', () => {
     expect(
       linkHref({
