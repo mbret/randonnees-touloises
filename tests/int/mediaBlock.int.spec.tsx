@@ -3,8 +3,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 
 import type { Media } from '@/payload-types'
 
-/* The caption's renderer reaches the admin's code blocks, whose stylesheets
- * this environment cannot load; no test here has a caption. */
+/* The caption's renderer reaches the code block's copy icon from
+ * `@payloadcms/ui`, whose stylesheet Node cannot import; no test here has a caption. */
 vi.mock('@/components/RichText', () => ({ default: () => null }))
 
 const { MediaBlock } = await import('@/blocks/MediaBlock/Component')
@@ -29,8 +29,6 @@ const draw = (media: Media) => render(<MediaBlock blockType="mediaBlock" media={
 afterEach(cleanup)
 
 describe('MediaBlock', () => {
-  /* The case editors met: a PDF drawn as an image, broken and with nothing to
-   * click. */
   it('draws a PDF as a link that opens the file in a new tab', () => {
     draw(pdf)
 
@@ -64,6 +62,19 @@ describe('MediaBlock', () => {
     )
 
     expect(screen.getByRole('img', { name: 'Le col du Galibier' })).toBeTruthy()
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('still draws a video as a video', () => {
+    draw(
+      upload({
+        filename: 'traversee.mp4',
+        mimeType: 'video/mp4',
+        url: '/api/media/file/traversee.mp4',
+      }),
+    )
+
+    expect(document.querySelector('video')).toBeTruthy()
     expect(screen.queryByRole('link')).toBeNull()
   })
 })

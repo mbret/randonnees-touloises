@@ -1,7 +1,6 @@
 import { FileText } from 'lucide-react'
 import React from 'react'
 
-import { cn } from '@/components/ui'
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item'
 import type { Media } from '@/payload-types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
@@ -24,29 +23,19 @@ const formatFilesize = (bytes: number) => {
   }).format(bytes / size)
 }
 
-/** « PDF · 1,3 Mo », from the file's extension, which is what a visitor knows it by. */
+/** « PDF · 1,3 Mo ». */
 const describe = ({ filename, filesize }: Media) => {
   const extension = filename?.includes('.') ? filename.split('.').pop()?.toUpperCase() : null
 
   return [extension, filesize ? formatFilesize(filesize) : null].filter(Boolean).join(' · ')
 }
 
-/**
- * An upload that is neither an image nor a video, such as a PDF, drawn as a link
- * to the file rather than as a picture it cannot be.
- *
- * Its title is the upload's « Texte alternatif », or its filename when that is
- * empty. It opens in a new tab: a browser shows a PDF there, and the visitor
- * keeps the page they came from.
- */
-export const DocumentLink: React.FC<{ className?: string; resource: Media }> = ({
-  className,
-  resource,
-}) => {
+/** Opens in a new tab, where a browser shows a PDF, so the visitor keeps the page they came from. */
+export const DocumentLink: React.FC<{ resource: Media }> = ({ resource }) => {
   const description = describe(resource)
 
   return (
-    <Item asChild className={cn('not-prose max-w-xl', className)} variant="outline">
+    <Item asChild className="not-prose max-w-xl" variant="outline">
       <a
         href={getMediaUrl(resource.url, resource.updatedAt)}
         rel="noopener noreferrer"

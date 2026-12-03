@@ -9,12 +9,12 @@ import type { Media as MediaType, MediaBlock as MediaBlockProps } from '@/payloa
 import { Media } from '../../components/Media'
 import { DocumentLink } from './DocumentLink'
 
-/** Whether the upload is a file to open, not a picture or a video to show. */
 const isDocumentUpload = (media: Props['media']): media is MediaType =>
   typeof media === 'object' &&
   media !== null &&
-  !media.mimeType?.startsWith('image/') &&
-  !media.mimeType?.startsWith('video/')
+  !!media.mimeType &&
+  !media.mimeType.startsWith('image/') &&
+  !media.mimeType.startsWith('video/')
 
 type Props = MediaBlockProps & {
   breakout?: boolean

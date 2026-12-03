@@ -401,7 +401,7 @@ export interface Post {
 export interface Media {
   id: number;
   /**
-   * Ce que l’image montre, pour les personnes qui ne la voient pas et pour les moteurs de recherche. Pour un document (PDF…), le titre de son lien sur le site.
+   * Ce que l’image montre, pour les personnes qui ne la voient pas et pour les moteurs de recherche. Pour un document (PDF…), le titre de la carte qui l’ouvre dans un bloc « Média ».
    */
   alt?: string | null;
   caption?: {
