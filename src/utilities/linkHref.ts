@@ -1,3 +1,5 @@
+import { getMediaUrl } from './getMediaUrl'
+
 /**
  * Collections served from the site root, whose documents answer at `/slug`
  * rather than `/collection/slug`.
@@ -18,6 +20,17 @@ const slugOf = (value: unknown): string | null => {
   return typeof slug === 'string' && slug ? slug : null
 }
 
+/** The address of a populated upload's file, or `null` for a bare id. */
+export const uploadHref = (value: unknown): string | null => {
+  if (!value || typeof value !== 'object' || !('url' in value)) return null
+
+  const { updatedAt, url } = value as { updatedAt?: unknown; url?: unknown }
+
+  if (typeof url !== 'string' || !url) return null
+
+  return getMediaUrl(url, typeof updatedAt === 'string' ? updatedAt : null)
+}
+
 /**
  * Where a link points, whether it names an address or references a document.
  *
@@ -31,16 +44,20 @@ const slugOf = (value: unknown): string | null => {
  * query to have asked for a depth of at least 1. Unresolved, it falls back to
  * the address field, exactly as rendering does.
  */
-export const linkHref = ({ reference, type, url }: LinkLike): string | null => {
-  if (type === 'reference' && reference) {
-    const slug = slugOf(reference.value)
+export const linkHref = ({ reference, type, url }: LinkLike): string | null =>
+  (type === 'reference' && reference ? referenceHref(reference) : null) ?? url ?? null
 
-    if (slug) {
-      const prefix = servedFromRoot.includes(reference.relationTo) ? '' : `/${reference.relationTo}`
+const referenceHref = ({
+  relationTo,
+  value,
+}: NonNullable<LinkLike['reference']>): string | null => {
+  if (relationTo === 'media') return uploadHref(value)
 
-      return `${prefix}/${slug}`
-    }
-  }
+  const slug = slugOf(value)
 
-  return url ?? null
+  if (!slug) return null
+
+  const prefix = servedFromRoot.includes(relationTo) ? '' : `/${relationTo}`
+
+  return `${prefix}/${slug}`
 }

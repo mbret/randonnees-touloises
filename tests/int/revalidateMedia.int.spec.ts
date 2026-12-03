@@ -30,6 +30,8 @@ const findPosts = vi.fn(async (_args: object) => ({ docs: [] as Doc[] }))
 /** The home page's settings: no hero, unless a test sets one. */
 const findGlobal = vi.fn(async () => ({ homeHeroImage: null as null | number }))
 
+const findNavGlobal = vi.fn(async (_args: { slug: string }) => ({ navItems: [] as Doc[] }))
+
 const logError = vi.fn()
 
 /* One request per operation, as Payload runs them: the delete's two hooks share
@@ -41,7 +43,8 @@ const request = (context: object = {}) => ({
       args.collection === 'outingCategories' ? countTiles() : count(args),
     find: (args: { collection: string }) =>
       args.collection === 'posts' ? findPosts(args) : find(args),
-    findGlobal,
+    findGlobal: (args: { slug: string }) =>
+      args.slug === 'general' ? findGlobal() : findNavGlobal(args),
     logger: { error: logError, info: () => {} },
   },
 })
@@ -94,6 +97,8 @@ beforeEach(() => {
   findPosts.mockResolvedValue({ docs: [] })
   findGlobal.mockClear()
   findGlobal.mockResolvedValue({ homeHeroImage: null })
+  findNavGlobal.mockReset()
+  findNavGlobal.mockResolvedValue({ navItems: [] })
   logError.mockClear()
 })
 
@@ -472,6 +477,57 @@ describe('a post’s picture replaced in the media library', () => {
     expect(revalidatePath).toHaveBeenCalledWith('/news/assemblee-generale')
   })
 
+  it('finds a link to the file in the body', async () => {
+    posts(
+      news({
+        content: body({
+          children: [{ text: 'le règlement', type: 'text' }],
+          fields: { doc: { relationTo: 'media', value: 35 }, linkType: 'internal' },
+          type: 'link',
+        }),
+      }),
+    )
+
+    await replace(35)
+
+    expect(revalidatePath).toHaveBeenCalledWith('/news/assemblee-generale')
+  })
+
+  it('finds a link inside a block of the body', async () => {
+    const link = {
+      fields: { doc: { relationTo: 'media', value: 35 }, linkType: 'internal' },
+      type: 'link',
+    }
+
+    posts(
+      news({
+        content: body({
+          fields: { blockType: 'banner', content: body(link) },
+          type: 'block',
+        }),
+      }),
+    )
+
+    await replace(35)
+
+    expect(revalidatePath).toHaveBeenCalledWith('/news/assemblee-generale')
+  })
+
+  it('ignores a link to a page with the upload’s id', async () => {
+    posts(
+      news({
+        content: body({
+          fields: { doc: { relationTo: 'pages', value: 35 }, linkType: 'internal' },
+          type: 'link',
+        }),
+      }),
+    )
+
+    await replace(35)
+
+    expect(revalidatePath).not.toHaveBeenCalled()
+  })
+
   /* The programme listings print no picture, so only the entry's own page. */
   it('refreshes a programme entry’s own page alone', async () => {
     posts({
@@ -527,5 +583,79 @@ describe('a post’s picture replaced in the media library', () => {
     await replace(32)
 
     expect(revalidatePath).not.toHaveBeenCalled()
+  })
+})
+
+describe('a document the menu or the footer links to', () => {
+  const rules = (overrides: Doc = {}): Doc => ({
+    filename: 'reglement-interieur.pdf',
+    id: 42,
+    ...overrides,
+  })
+
+  const linkTo = (relationTo: string, value: unknown): Doc => ({
+    link: { label: 'Règlement intérieur', reference: { relationTo, value }, type: 'reference' },
+  })
+
+  const footerLinks = (...navItems: Doc[]) =>
+    findNavGlobal.mockImplementation(async ({ slug }) => ({
+      navItems: slug === 'footer' ? navItems : [],
+    }))
+
+  beforeEach(() => {
+    count.mockResolvedValue({ totalDocs: 0 })
+  })
+
+  it('expires the footer when the file is replaced', async () => {
+    footerLinks(linkTo('media', 42))
+
+    await change(rules({ filename: 'reglement-interieur-2027.pdf' }), rules())
+
+    expect(revalidateTag).toHaveBeenCalledWith('global_footer', { expire: 0 })
+    expect(revalidateTag).not.toHaveBeenCalledWith('global_header', expect.anything())
+  })
+
+  it('leaves the footer alone for an upload it does not link to', async () => {
+    footerLinks(linkTo('media', 41))
+
+    await change(rules(), rules())
+
+    expect(revalidateTag).not.toHaveBeenCalledWith('global_footer', expect.anything())
+  })
+
+  it('ignores a link to a page with the same id', async () => {
+    footerLinks(linkTo('pages', 42), { link: { type: 'custom', url: '/contact' } })
+
+    await change(rules(), rules())
+
+    expect(revalidateTag).not.toHaveBeenCalledWith('global_footer', expect.anything())
+  })
+
+  it('expires the footer when the file is deleted, having asked before', async () => {
+    footerLinks(linkTo('media', 42))
+    const req = request()
+
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    await (notePortraitDelete as any)({ collection: {}, id: 42, req } as any)
+    /* The delete takes the footer's relationship row with it. */
+    footerLinks()
+    await (revalidateMediaDelete as any)({ collection: {}, doc: rules(), id: 42, req } as any)
+    /* eslint-enable @typescript-eslint/no-explicit-any */
+
+    expect(revalidateTag).toHaveBeenCalledWith('global_footer', { expire: 0 })
+  })
+
+  it('does not ask at all when the upload is new', async () => {
+    await change(rules(), {}, { operation: 'create' })
+
+    expect(findNavGlobal).not.toHaveBeenCalled()
+  })
+
+  it('keeps the save when the menu or the footer cannot be read', async () => {
+    findNavGlobal.mockRejectedValue(new Error('connection reset'))
+    const doc = rules()
+
+    await expect(change(doc, rules())).resolves.toBe(doc)
+    expect(logError).toHaveBeenCalledTimes(2)
   })
 })

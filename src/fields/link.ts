@@ -6,6 +6,13 @@ import { authConditionField } from './authConditionField'
 
 export type LinkAppearances = 'default' | 'outline'
 
+/** The « Lien » field's words, which the rich text's link drawer uses too. */
+export const linkLabels = {
+  custom: 'Adresse libre',
+  reference: 'Page ou document du site',
+  target: 'Page ou document vers lequel pointer',
+}
+
 export const appearanceOptions: Record<LinkAppearances, { label: string; value: string }> = {
   default: {
     label: 'Normal',
@@ -46,11 +53,11 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
             defaultValue: 'reference',
             options: [
               {
-                label: 'Lien interne',
+                label: linkLabels.reference,
                 value: 'reference',
               },
               {
-                label: 'Adresse libre',
+                label: linkLabels.custom,
                 value: 'custom',
               },
             ],
@@ -89,8 +96,8 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'reference',
       },
-      label: 'Page vers laquelle pointer',
-      relationTo: ['pages', 'posts', 'globalPages'],
+      label: linkLabels.target,
+      relationTo: ['pages', 'posts', 'globalPages', 'media'],
       required: true,
     },
     {
@@ -99,7 +106,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
       },
-      label: 'Adresse libre',
+      label: linkLabels.custom,
       required: true,
     },
   ]

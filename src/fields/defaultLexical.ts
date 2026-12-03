@@ -11,6 +11,9 @@ import {
   type LinkFields,
 } from '@payloadcms/richtext-lexical'
 
+export const richTextLinkHint =
+  'Pour ajouter un lien vers une page ou un document (PDF…), sélectionnez le texte puis cliquez sur l’icône de lien.'
+
 export const defaultLexical = lexicalEditor({
   features: [
     ParagraphFeature(),

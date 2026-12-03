@@ -77,6 +77,28 @@ describe('linkHref', () => {
   it('has no address to give when a reference is unpopulated and no url is set', () => {
     expect(linkHref({ reference: { relationTo: 'pages', value: 7 }, type: 'reference' })).toBeNull()
   })
+
+  it('resolves an upload reference to its file, tagged with its revision', () => {
+    expect(
+      linkHref({
+        reference: {
+          relationTo: 'media',
+          value: {
+            slug: 'ignored',
+            updatedAt: '2026-12-03T11:53:27.202Z',
+            url: '/api/media/file/reglement-interieur.pdf',
+          },
+        },
+        type: 'reference',
+      }),
+    ).toBe('/api/media/file/reglement-interieur.pdf?v=2026-12-03T11%3A53%3A27.202Z')
+  })
+
+  it('falls back to the address when an upload reference was never populated', () => {
+    expect(
+      linkHref({ reference: { relationTo: 'media', value: 42 }, type: 'reference', url: '/x' }),
+    ).toBe('/x')
+  })
 })
 
 describe('withStaticNavItems', () => {

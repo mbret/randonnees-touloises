@@ -7,6 +7,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { richTextLinkHint } from '../../fields/defaultLexical'
 import { linkGroup } from '../../fields/linkGroup'
 
 export const CallToAction: Block = {
@@ -24,6 +25,9 @@ export const CallToAction: Block = {
     {
       name: 'richText',
       type: 'richText',
+      admin: {
+        description: richTextLinkHint,
+      },
       editor: lexicalEditor({
         features: ({ rootFeatures }) => {
           return [

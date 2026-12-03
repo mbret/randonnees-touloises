@@ -261,6 +261,10 @@ export interface Page {
               | ({
                   relationTo: 'globalPages';
                   value: number | GlobalPage;
+                } | null)
+              | ({
+                  relationTo: 'media';
+                  value: number | Media;
                 } | null);
             url?: string | null;
             label: string;
@@ -324,6 +328,9 @@ export interface Post {
   id: number;
   title: string;
   heroImage?: (number | null) | Media;
+  /**
+   * Pour ajouter un lien vers une page ou un document (PDF…), sélectionnez le texte puis cliquez sur l’icône de lien.
+   */
   content: {
     root: {
       type: string;
@@ -394,7 +401,7 @@ export interface Post {
 export interface Media {
   id: number;
   /**
-   * Ce que l’image montre, pour les personnes qui ne la voient pas et pour les moteurs de recherche.
+   * Ce que l’image montre, pour les personnes qui ne la voient pas et pour les moteurs de recherche. Pour un document (PDF…), le titre de la carte qui l’ouvre dans un bloc « Média ».
    */
   alt?: string | null;
   caption?: {
@@ -735,6 +742,9 @@ export interface VariantType {
  * via the `definition` "CallToActionBlock".
  */
 export interface CallToActionBlock {
+  /**
+   * Pour ajouter un lien vers une page ou un document (PDF…), sélectionnez le texte puis cliquez sur l’icône de lien.
+   */
   richText?: {
     root: {
       type: string;
@@ -770,6 +780,10 @@ export interface CallToActionBlock {
             | ({
                 relationTo: 'globalPages';
                 value: number | GlobalPage;
+              } | null)
+            | ({
+                relationTo: 'media';
+                value: number | Media;
               } | null);
           url?: string | null;
           label: string;
@@ -804,6 +818,9 @@ export interface ContentBlock {
   columns?:
     | {
         size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+        /**
+         * Pour ajouter un lien vers une page ou un document (PDF…), sélectionnez le texte puis cliquez sur l’icône de lien.
+         */
         richText?: {
           root: {
             type: string;
@@ -838,6 +855,10 @@ export interface ContentBlock {
             | ({
                 relationTo: 'globalPages';
                 value: number | GlobalPage;
+              } | null)
+            | ({
+                relationTo: 'media';
+                value: number | Media;
               } | null);
           url?: string | null;
           label: string;
@@ -858,6 +879,9 @@ export interface ContentBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
+  /**
+   * Une image ou une vidéo s’affiche telle quelle. Un document (PDF…) devient un lien qui l’ouvre.
+   */
   media: number | Media;
   id?: string | null;
   blockName?: string | null;
@@ -1368,6 +1392,10 @@ export interface MembershipTiersBlock {
         | ({
             relationTo: 'globalPages';
             value: number | GlobalPage;
+          } | null)
+        | ({
+            relationTo: 'media';
+            value: number | Media;
           } | null);
       url?: string | null;
       label: string;
@@ -2944,6 +2972,10 @@ export interface Header {
             | ({
                 relationTo: 'globalPages';
                 value: number | GlobalPage;
+              } | null)
+            | ({
+                relationTo: 'media';
+                value: number | Media;
               } | null);
           url?: string | null;
           label: string;
@@ -2984,6 +3016,10 @@ export interface Footer {
             | ({
                 relationTo: 'globalPages';
                 value: number | GlobalPage;
+              } | null)
+            | ({
+                relationTo: 'media';
+                value: number | Media;
               } | null);
           url?: string | null;
           label: string;
