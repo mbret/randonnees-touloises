@@ -13,6 +13,7 @@ import { authenticated } from '../../access/authenticated'
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { richTextLinkHint } from '@/fields/defaultLexical'
 import { checkRole } from '@/access/utilities'
 import { revalidateEvent, revalidateEventDelete } from './hooks/revalidateEvent'
 
@@ -192,7 +193,7 @@ export const Events: CollectionConfig<'events'> = {
       type: 'richText',
       label: 'Détails',
       admin: {
-        description: 'Tout ce qu’il faut savoir, présenté comme vous le souhaitez.',
+        description: `Tout ce qu’il faut savoir, présenté comme vous le souhaitez. ${richTextLinkHint}`,
       },
       editor: lexicalEditor({
         features: ({ rootFeatures }) => {

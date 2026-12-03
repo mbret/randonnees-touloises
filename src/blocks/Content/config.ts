@@ -7,6 +7,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { richTextLinkHint } from '@/fields/defaultLexical'
 import { link } from '@/fields/link'
 
 const columnFields: Field[] = [
@@ -37,6 +38,9 @@ const columnFields: Field[] = [
   {
     name: 'richText',
     type: 'richText',
+    admin: {
+      description: richTextLinkHint,
+    },
     editor: lexicalEditor({
       features: ({ rootFeatures }) => {
         return [

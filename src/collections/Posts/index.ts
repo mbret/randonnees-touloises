@@ -13,6 +13,7 @@ import { authenticated } from '../../access/authenticated'
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { richTextLinkHint } from '@/fields/defaultLexical'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { fillMeta } from './hooks/fillMeta'
 import { populateAuthors } from './hooks/populateAuthors'
@@ -103,6 +104,9 @@ export const Posts: CollectionConfig<'posts'> = {
             {
               name: 'content',
               type: 'richText',
+              admin: {
+                description: richTextLinkHint,
+              },
               editor: lexicalEditor({
                 features: ({ rootFeatures }) => {
                   return [
