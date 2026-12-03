@@ -1,12 +1,6 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-/**
- * Lets a « Lien » point at an upload, such as a PDF: one more target for the
- * link's reference, so one nullable column on each table that stores one.
- *
- * Nothing existing changes. `down` drops the columns, and with them any link
- * that points at an upload by then.
- */
+/** `down` drops the columns, and with them every « Lien » target that is an upload. */
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`

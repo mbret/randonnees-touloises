@@ -1454,7 +1454,7 @@ export interface Event {
    */
   startLocation?: (number | null) | Location;
   /**
-   * Tout ce qu’il faut savoir, présenté comme vous le souhaitez. Pour ajouter un lien vers une page ou un document (PDF…), sélectionnez le texte puis cliquez sur l’icône de lien.
+   * Tout ce qu’il faut savoir, présenté comme vous le souhaitez.
    */
   content?: {
     root: {
