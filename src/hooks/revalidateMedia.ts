@@ -38,7 +38,7 @@ import { SITE_ASSET_FILENAMES } from '@/metadata/siteAssets'
  * relying on this. A cached page embeds the same rung URLs, so the pages that
  * draw an upload through something else are found below: the adhérents'
  * portraits, the home page's hero, the outing categories' tiles on the agenda,
- * and the pictures of published posts.
+ * the pictures of published posts, and the links in the menu and the footer.
  */
 const revalidateSiteAssets = (filename?: null | string) => {
   if (!filename || !SITE_ASSET_FILENAMES.includes(filename)) return
@@ -125,20 +125,14 @@ const isUpload = (value: unknown, id: number | string) =>
   value != null &&
   String(typeof value === 'object' ? (value as { id?: unknown }).id : value) === String(id)
 
-/** The globals whose links can point at an upload: the menu and the footer. */
 const LINKING_GLOBALS = ['header', 'footer'] as const
 
 type LinkingGlobal = (typeof LINKING_GLOBALS)[number]
 
 /**
- * The globals with an entry linking to this upload, such as the club's rules as
- * a PDF in the footer.
- *
- * Both are read at depth 1 and cached, so each holds a copy of this document —
- * its file's URL, tagged with `updatedAt` — as the hero's global does. Replacing
- * the file changes neither global, so neither hook runs, and the cached link
- * goes on naming a file the replacement deleted. A lookup that fails costs a
- * stale link, which saving that global fixes, rather than the save itself.
+ * The menu and the footer are cached at depth 1, so each holds a copy of a
+ * linked upload's URL, as the hero's global does. Replacing the file runs
+ * neither global's hook. A failed lookup costs a stale link, not the save.
  */
 const globalsLinkingTo = async (
   id: number | string,
@@ -149,14 +143,14 @@ const globalsLinkingTo = async (
       try {
         const { navItems } = await req.payload.findGlobal({ slug, depth: 0, req })
 
-        const links = navItems?.some(
+        const linksToUpload = navItems?.some(
           ({ link }) =>
             link.type === 'reference' &&
             link.reference?.relationTo === 'media' &&
             isUpload(link.reference.value, id),
         )
 
-        return links ? slug : null
+        return linksToUpload ? slug : null
       } catch (error) {
         req.payload.logger.error({ err: error, msg: `Could not check whether ${slug} links here` })
 
@@ -168,32 +162,37 @@ const globalsLinkingTo = async (
   return linking.filter((slug) => slug !== null)
 }
 
-/** Expire the cached globals, and with them every page that draws them. */
 const revalidateGlobals = (slugs: LinkingGlobal[]) => {
   for (const slug of slugs) revalidateTag(`global_${slug}`, { expire: 0 })
 }
 
 /**
- * Whether a post's body shows this upload: an upload node, or a « Média »
- * block. The body is stored as JSON, so these ids have no relationship row
- * for a query to find, and the tree is walked here instead.
+ * Whether a post's body shows or links to this upload: an upload node, a
+ * « Média » block or a link, inside a block too. The body is stored as JSON,
+ * so these ids have no relationship row for a query to find, and the tree is
+ * walked here instead.
  */
 const embedsUpload = (node: unknown, id: number | string): boolean => {
-  if (Array.isArray(node)) return node.some((child) => embedsUpload(child, id))
-
   if (!node || typeof node !== 'object') return false
 
-  const { children, fields, relationTo, root, type, value } = node as Record<string, unknown>
+  const { fields, relationTo, type, value } = node as Record<string, unknown>
+  const { blockType, doc, linkType, media } = (fields ?? {}) as Record<string, unknown>
+  const target = doc as { relationTo?: unknown; value?: unknown } | undefined
 
   if (type === 'upload' && relationTo === 'media' && isUpload(value, id)) return true
 
-  if (type === 'block') {
-    const block = fields as { blockType?: unknown; media?: unknown } | undefined
+  if (type === 'block' && blockType === 'mediaBlock' && isUpload(media, id)) return true
 
-    if (block?.blockType === 'mediaBlock' && isUpload(block.media, id)) return true
+  if (
+    type === 'link' &&
+    linkType === 'internal' &&
+    target?.relationTo === 'media' &&
+    isUpload(target.value, id)
+  ) {
+    return true
   }
 
-  return embedsUpload(root ?? children, id)
+  return Object.values(node).some((child) => embedsUpload(child, id))
 }
 
 /**
@@ -277,7 +276,6 @@ const TILES_BEING_DELETED = 'agendaTilesBeingDeleted'
 /** The pages of the posts showing an upload being deleted, by its id. */
 const POST_PAGES_BEING_DELETED = 'postPagesBeingDeleted'
 
-/** The globals linking to an upload being deleted, by its id. */
 const GLOBALS_BEING_DELETED = 'linkingGlobalsBeingDeleted'
 
 const tilesBeingDeleted = (req: PayloadRequest) =>
@@ -345,8 +343,6 @@ export const revalidateMediaDelete: CollectionAfterDeleteHook = async ({ doc, id
 
     refreshPostPages(req, postPagesBeingDeleted(req).get(id) ?? [])
 
-    /* The menu entry or footer link drops out, rather than go on pointing at a
-     * file that is gone. */
     revalidateGlobals(globalsBeingDeleted(req).get(id) ?? [])
   }
 
