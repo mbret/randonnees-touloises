@@ -125,6 +125,54 @@ const isUpload = (value: unknown, id: number | string) =>
   value != null &&
   String(typeof value === 'object' ? (value as { id?: unknown }).id : value) === String(id)
 
+/** The globals whose links can point at an upload: the menu and the footer. */
+const LINKING_GLOBALS = ['header', 'footer'] as const
+
+type LinkingGlobal = (typeof LINKING_GLOBALS)[number]
+
+/**
+ * The globals with an entry linking to this upload, such as the club's rules as
+ * a PDF in the footer.
+ *
+ * Both are read at depth 1 and cached, so each holds a copy of this document —
+ * its file's URL, tagged with `updatedAt` — as the hero's global does. Replacing
+ * the file changes neither global, so neither hook runs, and the cached link
+ * goes on naming a file the replacement deleted. A lookup that fails costs a
+ * stale link, which saving that global fixes, rather than the save itself.
+ */
+const globalsLinkingTo = async (
+  id: number | string,
+  req: PayloadRequest,
+): Promise<LinkingGlobal[]> => {
+  const linking = await Promise.all(
+    LINKING_GLOBALS.map(async (slug) => {
+      try {
+        const { navItems } = await req.payload.findGlobal({ slug, depth: 0, req })
+
+        const links = navItems?.some(
+          ({ link }) =>
+            link.type === 'reference' &&
+            link.reference?.relationTo === 'media' &&
+            isUpload(link.reference.value, id),
+        )
+
+        return links ? slug : null
+      } catch (error) {
+        req.payload.logger.error({ err: error, msg: `Could not check whether ${slug} links here` })
+
+        return null
+      }
+    }),
+  )
+
+  return linking.filter((slug) => slug !== null)
+}
+
+/** Expire the cached globals, and with them every page that draws them. */
+const revalidateGlobals = (slugs: LinkingGlobal[]) => {
+  for (const slug of slugs) revalidateTag(`global_${slug}`, { expire: 0 })
+}
+
 /**
  * Whether a post's body shows this upload: an upload node, or a « Média »
  * block. The body is stored as JSON, so these ids have no relationship row
@@ -182,8 +230,9 @@ const pathsShowingUpload = async (id: number | string, req: PayloadRequest) => {
  * Any write to a portrait's document refreshes the pages that draw it: a new
  * file renames the rungs out from under the cached `srcset`, and even an
  * edited alt text or crop reaches a profile card. The same goes for the home
- * page's hero, an outing category's tile and a post's pictures. A new upload
- * cannot be any of those yet, so a creation is left alone.
+ * page's hero, an outing category's tile, a post's pictures and a link in the
+ * menu or the footer. A new upload cannot be any of those yet, so a creation is
+ * left alone.
  */
 export const revalidateMedia: CollectionAfterChangeHook = async ({
   doc,
@@ -207,6 +256,8 @@ export const revalidateMedia: CollectionAfterChangeHook = async ({
 
       if (await isAgendaTile(doc.id, req)) revalidateAgenda()
 
+      revalidateGlobals(await globalsLinkingTo(doc.id, req))
+
       refreshPostPages(req, await pathsShowingUpload(doc.id, req))
     }
   }
@@ -226,6 +277,9 @@ const TILES_BEING_DELETED = 'agendaTilesBeingDeleted'
 /** The pages of the posts showing an upload being deleted, by its id. */
 const POST_PAGES_BEING_DELETED = 'postPagesBeingDeleted'
 
+/** The globals linking to an upload being deleted, by its id. */
+const GLOBALS_BEING_DELETED = 'linkingGlobalsBeingDeleted'
+
 const tilesBeingDeleted = (req: PayloadRequest) =>
   (req.context[TILES_BEING_DELETED] ??= new Set<number | string>()) as Set<number | string>
 
@@ -233,6 +287,12 @@ const postPagesBeingDeleted = (req: PayloadRequest) =>
   (req.context[POST_PAGES_BEING_DELETED] ??= new Map<number | string, string[]>()) as Map<
     number | string,
     string[]
+  >
+
+const globalsBeingDeleted = (req: PayloadRequest) =>
+  (req.context[GLOBALS_BEING_DELETED] ??= new Map<number | string, LinkingGlobal[]>()) as Map<
+    number | string,
+    LinkingGlobal[]
   >
 
 const portraitsBeingDeleted = (req: PayloadRequest) =>
@@ -250,7 +310,8 @@ const portraitsBeingDeleted = (req: PayloadRequest) =>
  * The home page's hero goes the same way — `general.homeHeroImage` is cleared
  * by the same rule, and the global's hook never hears of it — so this notes
  * that too: the hook is named for the portraits it was written for. So are
- * an outing category's logo and label, and a post's pictures.
+ * an outing category's logo and label, a post's pictures, and a link in the
+ * menu or the footer — its relationship row goes with the upload.
  */
 export const notePortraitDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
   if (req.context.disableRevalidate) return
@@ -262,6 +323,8 @@ export const notePortraitDelete: CollectionBeforeDeleteHook = async ({ id, req }
   if (await isAgendaTile(id, req)) tilesBeingDeleted(req).add(id)
 
   postPagesBeingDeleted(req).set(id, await pathsShowingUpload(id, req))
+
+  globalsBeingDeleted(req).set(id, await globalsLinkingTo(id, req))
 }
 
 export const revalidateMediaDelete: CollectionAfterDeleteHook = async ({ doc, id, req }) => {
@@ -281,6 +344,10 @@ export const revalidateMediaDelete: CollectionAfterDeleteHook = async ({ doc, id
     if (tilesBeingDeleted(req).has(id)) revalidateAgenda()
 
     refreshPostPages(req, postPagesBeingDeleted(req).get(id) ?? [])
+
+    /* The menu entry or footer link drops out, rather than go on pointing at a
+     * file that is gone. */
+    revalidateGlobals(globalsBeingDeleted(req).get(id) ?? [])
   }
 
   return doc

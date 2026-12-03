@@ -1,3 +1,5 @@
+import { getMediaUrl } from './getMediaUrl'
+
 /**
  * Collections served from the site root, whose documents answer at `/slug`
  * rather than `/collection/slug`.
@@ -19,6 +21,20 @@ const slugOf = (value: unknown): string | null => {
 }
 
 /**
+ * An upload has no slug: its address is its file's, tagged with `updatedAt` as
+ * every other link to a file is, so a replaced file is asked for under a new URL.
+ */
+const fileOf = (value: unknown): string | null => {
+  if (!value || typeof value !== 'object' || !('url' in value)) return null
+
+  const { updatedAt, url } = value as { updatedAt?: unknown; url?: unknown }
+
+  if (typeof url !== 'string' || !url) return null
+
+  return getMediaUrl(url, typeof updatedAt === 'string' ? updatedAt : null)
+}
+
+/**
  * Where a link points, whether it names an address or references a document.
  *
  * One definition, shared by the component that renders a link and the code that
@@ -32,7 +48,11 @@ const slugOf = (value: unknown): string | null => {
  * the address field, exactly as rendering does.
  */
 export const linkHref = ({ reference, type, url }: LinkLike): string | null => {
-  if (type === 'reference' && reference) {
+  if (type === 'reference' && reference?.relationTo === 'media') {
+    const file = fileOf(reference.value)
+
+    if (file) return file
+  } else if (type === 'reference' && reference) {
     const slug = slugOf(reference.value)
 
     if (slug) {

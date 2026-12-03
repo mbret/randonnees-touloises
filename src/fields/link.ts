@@ -46,7 +46,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
             defaultValue: 'reference',
             options: [
               {
-                label: 'Lien interne',
+                label: 'Page ou document du site',
                 value: 'reference',
               },
               {
@@ -89,8 +89,10 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'reference',
       },
-      label: 'Page vers laquelle pointer',
-      relationTo: ['pages', 'posts', 'globalPages'],
+      label: 'Page ou document vers lequel pointer',
+      /* `media` lets a button or a menu entry point at an uploaded file, such as
+       * a PDF, by picking it — the editor never needs the file's address. */
+      relationTo: ['pages', 'posts', 'globalPages', 'media'],
       required: true,
     },
     {

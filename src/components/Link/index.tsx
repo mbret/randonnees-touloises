@@ -5,13 +5,13 @@ import { cn } from '@/components/ui'
 import Link from 'next/link'
 import React, { ComponentProps } from 'react'
 
-import type { Page, Post, GlobalPage } from '@/payload-types'
+import type { GlobalPage, Media, Page, Post } from '@/payload-types'
 import { useAuth } from '@/providers/auth'
 import { linkHref } from '@/utilities/linkHref'
 import { sitePathOf } from '@/utilities/sitePath'
 import { ExternalLinkIcon } from 'lucide-react'
 
-type RelationTo = 'pages' | 'posts' | 'globalPages'
+type RelationTo = 'pages' | 'posts' | 'globalPages' | 'media'
 
 type ButtonProps = ComponentProps<typeof Button>
 
@@ -24,7 +24,7 @@ type CMSLinkType = {
   authCondition?: 'always' | 'loggedIn' | 'loggedOut' | null
   reference?: {
     relationTo: RelationTo
-    value: Page | Post | GlobalPage | string | number
+    value: Page | Post | GlobalPage | Media | string | number
   } | null
   size?: ButtonProps['size'] | null
   type?: 'custom' | 'reference' | null
