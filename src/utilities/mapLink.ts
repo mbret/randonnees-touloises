@@ -1,3 +1,6 @@
+/** A place whose position is known. */
+export type Coordinates = { latitude: number; longitude: number }
+
 /** A pin, as the two numbers everything else is derived from. */
 export type Pin = { latitude?: null | number; longitude?: null | number }
 
