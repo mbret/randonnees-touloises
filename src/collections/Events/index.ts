@@ -11,15 +11,15 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
-import { authenticated } from '../../access/authenticated'
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { richTextLinkHint } from '@/fields/defaultLexical'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { hasRichText } from '@/utilities/hasRichText'
+import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
-import { checkRole } from '@/access/utilities'
+import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import { revalidateEvent, revalidateEventDelete } from './hooks/revalidateEvent'
 
 const richTextEditor = lexicalEditor({
@@ -92,20 +92,12 @@ export const Events: CollectionConfig<'events'> = {
     plural: 'Événements',
   },
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: ({ req: { user } }) => {
-      if (user && checkRole(['admin'], user)) {
-        return true
-      }
-
-      return {
-        _status: {
-          equals: 'published',
-        },
-      }
-    },
-    update: authenticated,
+    // Anyone can create an account, so a signed-in user is not enough.
+    create: adminOnly,
+    delete: adminOnly,
+    read: adminOrPublishedStatus,
+    readVersions: adminOnly,
+    update: adminOnly,
   },
   defaultPopulate: {
     title: true,
@@ -192,13 +184,9 @@ export const Events: CollectionConfig<'events'> = {
               label: 'Animateurs',
               relationTo: 'adherents',
               hasMany: true,
-              // The site prints these names with the fiches' own access check
-              // overridden, and any account can write events: without this, one could
-              // read back the name behind a guessed fiche id.
+              // Published events are public, and the adhérents' fiches are not.
               access: {
-                create: adminOnlyFieldAccess,
                 read: adminOnlyFieldAccess,
-                update: adminOnlyFieldAccess,
               },
               admin: {
                 description:
