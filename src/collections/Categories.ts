@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { publicAccess } from '@/access/publicAccess'
-import { authenticated } from '../access/authenticated'
+import { adminOnly } from '@/access/adminOnly'
 import { slugField } from 'payload'
 
 export const Categories: CollectionConfig = {
@@ -11,10 +11,11 @@ export const Categories: CollectionConfig = {
     plural: 'Catégories',
   },
   access: {
-    create: authenticated,
-    delete: authenticated,
+    // Anyone can create an account, so a signed-in user is not enough.
+    create: adminOnly,
+    delete: adminOnly,
     read: publicAccess,
-    update: authenticated,
+    update: adminOnly,
   },
   admin: {
     useAsTitle: 'title',

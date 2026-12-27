@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminOnly } from '@/access/adminOnly'
 import { link } from '@/fields/link'
 import { revalidateFooter } from './hooks/revalidateFooter'
 
@@ -8,6 +9,8 @@ export const Footer: GlobalConfig = {
   label: 'Pied de page',
   access: {
     read: () => true,
+    // Anyone can create an account, so a signed-in user is not enough.
+    update: adminOnly,
   },
   fields: [
     {

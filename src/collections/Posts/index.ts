@@ -9,7 +9,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
-import { authenticated } from '../../access/authenticated'
+import { adminOnly } from '@/access/adminOnly'
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
@@ -28,7 +28,7 @@ import {
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 import { slugField } from 'payload'
-import { checkRole } from '@/access/utilities'
+import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
@@ -38,20 +38,12 @@ export const Posts: CollectionConfig<'posts'> = {
   },
   auth: false,
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: ({ req: { user } }) => {
-      if (user && checkRole(['admin'], user)) {
-        return true
-      }
-
-      return {
-        _status: {
-          equals: 'published',
-        },
-      }
-    },
-    update: authenticated,
+    // Anyone can create an account, so a signed-in user is not enough.
+    create: adminOnly,
+    delete: adminOnly,
+    read: adminOrPublishedStatus,
+    readVersions: adminOnly,
+    update: adminOnly,
   },
   // This config controls what's populated by default when a post is referenced
   // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property

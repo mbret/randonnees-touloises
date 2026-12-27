@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { adminOnly } from '@/access/adminOnly'
+
 export const GlobalPages: CollectionConfig = {
   slug: 'globalPages',
   labels: {
@@ -10,7 +12,11 @@ export const GlobalPages: CollectionConfig = {
     useAsTitle: 'name',
   },
   access: {
+    // Anyone can create an account, so a signed-in user is not enough.
+    create: adminOnly,
+    delete: adminOnly,
     read: () => true,
+    update: adminOnly,
   },
   fields: [
     {

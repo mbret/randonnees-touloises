@@ -8,7 +8,7 @@ import {
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { authenticated } from '../access/authenticated'
+import { adminOnly } from '@/access/adminOnly'
 import { publicAccess } from '@/access/publicAccess'
 import { neverBiggerThanUpload, noteUpload } from '@/hooks/neverBiggerThanUpload'
 import { notePortraitDelete, revalidateMedia, revalidateMediaDelete } from '@/hooks/revalidateMedia'
@@ -23,10 +23,11 @@ export const Media: CollectionConfig = {
     plural: 'Médias',
   },
   access: {
-    create: authenticated,
-    delete: authenticated,
+    // Anyone can create an account, so a signed-in user is not enough.
+    create: adminOnly,
+    delete: adminOnly,
     read: publicAccess,
-    update: authenticated,
+    update: adminOnly,
   },
   hooks: {
     afterChange: [revalidateMedia],

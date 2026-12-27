@@ -23,6 +23,7 @@ import { defaultLexical } from '@/fields/defaultLexical'
 import { linkLabels } from '@/fields/link'
 import { getServerSideURL } from './utilities/getURL'
 import { isCronRequest } from './utilities/isCronRequest'
+import { checkRole } from './access/utilities'
 import { mediaStorage } from './utilities/mediaStorage'
 import { GlobalPages } from './collections/GlobalPages/config'
 import { Events } from './collections/Events'
@@ -217,15 +218,8 @@ export default buildConfig({
   },
   jobs: {
     access: {
-      run: ({ req }: { req: PayloadRequest }): boolean => {
-        // Allow logged in users to execute this endpoint (default)
-        if (req.user) return true
-
-        // If there is no logged in user, then check
-        // for the Vercel Cron secret to be present as an
-        // Authorization header:
-        return isCronRequest(req.headers)
-      },
+      run: ({ req }: { req: PayloadRequest }): boolean =>
+        checkRole(['admin'], req.user) || isCronRequest(req.headers),
     },
     tasks: [],
   },

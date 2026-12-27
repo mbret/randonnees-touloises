@@ -2,6 +2,12 @@ import { test, expect, type APIRequestContext, type Page } from '@playwright/tes
 
 const BASE_URL = 'http://localhost:3000'
 
+/** Only an administrator edits the footer. `scripts/create-local-user.ts` creates this one. */
+const ADMIN = {
+  email: process.env.SEED_EMAIL || 'admin@example.com',
+  password: process.env.SEED_PASSWORD || 'password',
+}
+
 /** An uploaded file that a footer link points at, as an editor links a PDF. */
 const FILE_PATH = '/api/media/file/reglement-interieur.pdf'
 
@@ -44,14 +50,7 @@ test.describe('Prefetching', () => {
   let originalNavItems: FooterNavItems
 
   test.beforeEach(async ({ request }) => {
-    const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.net`
-    const password = 'not-a-real-password-1'
-    expect((await request.post(`${BASE_URL}/api/users`, { data: { email, password } })).ok()).toBe(
-      true,
-    )
-    expect(
-      (await request.post(`${BASE_URL}/api/users/login`, { data: { email, password } })).ok(),
-    ).toBe(true)
+    expect((await request.post(`${BASE_URL}/api/users/login`, { data: ADMIN })).ok()).toBe(true)
 
     originalNavItems = await footerNavItems(request)
     await setFooterNavItems(request, [

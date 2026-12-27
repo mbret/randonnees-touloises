@@ -46,6 +46,8 @@ jobs:
         run: pnpm run ci
       - run: pnpm test:int
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Create the administrator that the end-to-end tests sign in as
+        run: pnpm payload run scripts/create-local-user.ts
       - name: Test end to end against the production build
         # Playwright reuses a server already listening on port 3000 rather than starting `pnpm dev`.
         run: |

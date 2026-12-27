@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 
 import { publicAccess } from '@/access/publicAccess'
-import { authenticated } from '../../access/authenticated'
+import { adminOnly } from '@/access/adminOnly'
 import {
   revalidateOutingCategory,
   revalidateOutingCategoryDelete,
@@ -45,11 +45,12 @@ export const OutingCategories: CollectionConfig<'outingCategories'> = {
     plural: 'Catégories de sortie',
   },
   access: {
-    create: authenticated,
-    delete: authenticated,
+    // Anyone can create an account, so a signed-in user is not enough.
+    create: adminOnly,
+    delete: adminOnly,
     // Read by the agenda, which queries as the public would.
     read: publicAccess,
-    update: authenticated,
+    update: adminOnly,
   },
   admin: {
     defaultColumns: ['title', 'summary', 'updatedAt'],

@@ -36,10 +36,14 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
   return doc?.slug ? `${url}/${doc.slug}` : url
 }
 
+// The plugins let any signed-in user write, and anyone can create an account.
+const contentWriteAccess = { create: adminOnly, delete: adminOnly, update: adminOnly }
+
 export const plugins: Plugin[] = [
   redirectsPlugin({
     collections: ['pages', 'posts', 'globalPages'],
     overrides: {
+      access: contentWriteAccess,
       labels: {
         singular: 'Redirection',
         plural: 'Redirections',
@@ -77,12 +81,17 @@ export const plugins: Plugin[] = [
       payment: false,
     },
     formOverrides: {
+      access: contentWriteAccess,
       labels: {
         singular: 'Formulaire',
         plural: 'Formulaires',
       },
       fields: ({ defaultFields }) => {
         return defaultFields.map((field) => {
+          // The plugin shows the recipients to every signed-in user.
+          if ('name' in field && field.name === 'emails') {
+            return { ...field, access: { read: adminOnlyFieldAccess } }
+          }
           if ('name' in field && field.name === 'confirmationMessage') {
             return {
               ...field,
@@ -102,6 +111,8 @@ export const plugins: Plugin[] = [
       },
     },
     formSubmissionOverrides: {
+      // A visitor sends a submission. Only an administrator reads it.
+      access: { delete: adminOnly, read: adminOnly },
       labels: {
         singular: 'Réponse au formulaire',
         plural: 'Réponses aux formulaires',
@@ -112,6 +123,7 @@ export const plugins: Plugin[] = [
     collections: ['posts'],
     beforeSync: beforeSyncWithSearch,
     searchOverrides: {
+      access: { delete: adminOnly, update: adminOnly },
       labels: {
         singular: 'Entrée d’index',
         plural: 'Index de recherche',
@@ -149,6 +161,12 @@ export const plugins: Plugin[] = [
     },
     products: {
       productsCollectionOverride: ProductsCollection,
+      variants: {
+        variantsCollectionOverride: ({ defaultCollection }) => ({
+          ...defaultCollection,
+          access: { ...defaultCollection.access, readVersions: adminOnly },
+        }),
+      },
     },
   }),
 ]

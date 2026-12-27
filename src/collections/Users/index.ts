@@ -23,6 +23,8 @@ export const Users: CollectionConfig = {
     create: publicAccess,
     delete: adminOnly,
     read: adminOrSelf,
+    // Payload's default lets any signed-in user unlock an account.
+    unlock: adminOnly,
     update: adminOrSelf,
   },
   admin: {

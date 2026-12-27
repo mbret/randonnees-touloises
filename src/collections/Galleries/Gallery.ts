@@ -5,7 +5,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 import { publicAccess } from '@/access/publicAccess'
-import { authenticated } from '@/access/authenticated'
+import { adminOnly } from '@/access/adminOnly'
 
 export const GalleriesConfig: CollectionConfig = {
   slug: 'gallery',
@@ -14,10 +14,11 @@ export const GalleriesConfig: CollectionConfig = {
     plural: 'Galerie',
   },
   access: {
-    create: authenticated,
-    delete: authenticated,
+    // Anyone can create an account, so a signed-in user is not enough.
+    create: adminOnly,
+    delete: adminOnly,
     read: publicAccess,
-    update: authenticated,
+    update: adminOnly,
   },
   fields: [
     {
