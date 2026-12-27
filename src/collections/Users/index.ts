@@ -5,6 +5,7 @@ import { adminOnly } from '@/access/adminOnly'
 import { adminOrSelf } from '@/access/adminOrSelf'
 import { checkRole } from '@/access/utilities'
 import { roleField } from '@/fields/role'
+import { getServerSideURL } from '@/utilities/getURL'
 import {
   noteAuthorPagesBeforeDelete,
   revalidateAuthorPages,
@@ -33,7 +34,10 @@ export const Users: CollectionConfig = {
     defaultColumns: ['name', 'email'],
     useAsTitle: 'name',
   },
-  auth: true,
+  auth: {
+    // A local run is on http, where a browser can refuse a Secure cookie.
+    cookies: { secure: getServerSideURL().startsWith('https:') },
+  },
   hooks: {
     afterChange: [revalidateAuthorPages],
     afterDelete: [revalidateAuthorPagesDelete],
