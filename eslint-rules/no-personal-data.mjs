@@ -11,10 +11,10 @@ const PATTERNS = [
   { what: 'a licence number', pattern: /\b\d{6,7}[A-Z]\b/gi },
   {
     what: 'a date of birth',
-    pattern: /\b(?:(?:19\d|20[01])\d-\d\d-\d\d|\d\d?[/.-]\d\d?[/.-](?:19\d|20[01])\d)\b/g,
+    pattern: /\b(?:(?:19\d|20[01])\d-\d\d-\d\d|\d\d?[/.-]\d\d?[/.-](?:19\d|20[01])\d)(?!\d)/g,
   },
   // Nothing can recognise a name, so the usual way to type one in is reported instead.
-  { what: 'rows typed in by hand', pattern: /\bVALUES\s*\(|\bpayload\.create\(/g },
+  { what: 'rows typed in by hand', pattern: /(?<!\.)\bVALUES\s*\(|\bpayload\.create\(/gi },
 ]
 
 /**
