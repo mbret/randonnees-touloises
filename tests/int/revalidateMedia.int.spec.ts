@@ -27,6 +27,9 @@ const countTiles = vi.fn(async () => ({ totalDocs: 0 }))
 /** The published posts showing the upload: none, unless a test says. */
 const findPosts = vi.fn(async (_args: object) => ({ docs: [] as Doc[] }))
 
+/** The published events that have a page: none, unless a test says. */
+const findEvents = vi.fn(async (_args: object) => ({ docs: [] as Doc[] }))
+
 /** The home page's settings: no hero, unless a test sets one. */
 const findGlobal = vi.fn(async () => ({ homeHeroImage: null as null | number }))
 
@@ -42,7 +45,11 @@ const request = (context: object = {}) => ({
     count: (args: { collection: string }) =>
       args.collection === 'outingCategories' ? countTiles() : count(args),
     find: (args: { collection: string }) =>
-      args.collection === 'posts' ? findPosts(args) : find(args),
+      args.collection === 'posts'
+        ? findPosts(args)
+        : args.collection === 'events'
+          ? findEvents(args)
+          : find(args),
     findGlobal: (args: { slug: string }) =>
       args.slug === 'general' ? findGlobal() : findNavGlobal(args),
     logger: { error: logError, info: () => {} },
@@ -657,5 +664,42 @@ describe('a document the menu or the footer links to', () => {
 
     await expect(change(doc, rules())).resolves.toBe(doc)
     expect(logError).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('an upload on an event’s page', () => {
+  const EVENT_PAGES = ['/(frontend)/events/[slug]', 'page']
+
+  beforeEach(() => {
+    count.mockResolvedValue({ totalDocs: 0 })
+    countTiles.mockResolvedValue({ totalDocs: 0 })
+    findEvents.mockResolvedValue({ docs: [] })
+  })
+
+  it.each([
+    ['its main picture', { heroImage: 9 }],
+    [
+      'a picture in its content',
+      { pageContent: { root: { children: [{ relationTo: 'media', type: 'upload', value: 9 }] } } },
+    ],
+  ])('refreshes the event pages when %s is replaced', async (_, doc) => {
+    findEvents.mockResolvedValue({ docs: [doc] })
+    await change({ filename: 'galette-2.jpg', id: 9 }, { filename: 'galette.jpg', id: 9 })
+
+    expect(revalidatePath).toHaveBeenCalledWith(...EVENT_PAGES)
+  })
+
+  it('refreshes them when it is deleted, having asked before', async () => {
+    findEvents.mockResolvedValueOnce({ docs: [{ heroImage: 9 }] })
+    await remove({ filename: 'galette.jpg', id: 9 })
+
+    expect(revalidatePath).toHaveBeenCalledWith(...EVENT_PAGES)
+  })
+
+  it('leaves them alone for any other upload', async () => {
+    findEvents.mockResolvedValue({ docs: [{ heroImage: 10 }] })
+    await change({ filename: 'galette-2.jpg', id: 9 }, { filename: 'galette.jpg', id: 9 })
+
+    expect(revalidatePath).not.toHaveBeenCalledWith(...EVENT_PAGES)
   })
 })

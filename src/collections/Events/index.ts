@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, PayloadRequest } from 'payload'
 
 import {
   BlocksFeature,
@@ -13,8 +13,28 @@ import { authenticated } from '../../access/authenticated'
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { richTextLinkHint } from '@/fields/defaultLexical'
+import { generatePreviewPath } from '@/utilities/generatePreviewPath'
+import { hasRichText } from '@/utilities/hasRichText'
 import { checkRole } from '@/access/utilities'
 import { revalidateEvent, revalidateEventDelete } from './hooks/revalidateEvent'
+
+const richTextEditor = lexicalEditor({
+  features: ({ rootFeatures }) => [
+    ...rootFeatures,
+    HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
+    BlocksFeature({ blocks: [Banner, Code, MediaBlock] }),
+    FixedToolbarFeature(),
+    InlineToolbarFeature(),
+    HorizontalRuleFeature(),
+  ],
+})
+
+/** An event has a page to preview once it is saved and its « Contenu » is filled. */
+const previewPath = (data: Record<string, unknown>, req: PayloadRequest) =>
+  data?.id && hasRichText(data.pageContent)
+    ? generatePreviewPath({ slug: String(data.id), collection: 'events', req })
+    : null
 
 /** Wall-clock time as the programme announces it, e.g. `08:30`. */
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -46,10 +66,9 @@ const requireTitleOrCategory = (
  * Anything the club puts on a date: the weekly randonnées, a sortie à la
  * journée, an assemblée générale.
  *
- * An event is a calendar entry and nothing more — it has no page, so no slug, no
- * SEO and no hero image. Anything that deserves a page of its own (a poster, a
- * registration form, a write-up) is a post instead, which is also where the
- * content password lives.
+ * Most events are a card in the agenda and nothing more. Filling the « Contenu »
+ * tab gives one a page of its own, which its card then links to. That tab alone
+ * decides it, so any event can have a page, whatever its category.
  */
 export const Events: CollectionConfig<'events'> = {
   slug: 'events',
@@ -87,35 +106,140 @@ export const Events: CollectionConfig<'events'> = {
   defaultSort: 'date',
   admin: {
     defaultColumns: ['date', 'outingCategory', 'title', 'startTime'],
+    livePreview: {
+      url: ({ data, req }) => previewPath(data, req),
+    },
+    preview: (data, { req }) => previewPath(data, req),
     useAsTitle: 'title',
   },
   fields: [
     {
-      name: 'title',
-      type: 'text',
-      label: 'Intitulé',
-      validate: requireTitleOrCategory,
-      hooks: {
-        /**
-         * Clearing the field in the admin submits an empty string, not `null`,
-         * and an empty string is a value: it survives `??`, it is not caught by
-         * `exists: false`, and it reads as « this event has a title » to
-         * anything that does not think to trim it. One did, and a « Grande »
-         * whose intitulé had been cleared by hand went on the home page with no
-         * name at all.
-         *
-         * So the absence is stored as an absence. Rows written before this keep
-         * their empty string until they are next saved, which is why the agenda
-         * also treats one as no title rather than relying on this alone.
-         */
-        beforeValidate: [
-          ({ value }) => (typeof value === 'string' && !value.trim() ? null : value),
-        ],
-      },
-      admin: {
-        description:
-          'Le nom de l’événement quand la catégorie ne suffit pas : « Assemblée générale », « Journée interclubs santé ».',
-      },
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Informations',
+          fields: [
+            {
+              name: 'title',
+              type: 'text',
+              label: 'Intitulé',
+              validate: requireTitleOrCategory,
+              hooks: {
+                /**
+                 * Clearing the field in the admin submits an empty string, not `null`,
+                 * and an empty string is a value: it survives `??`, it is not caught by
+                 * `exists: false`, and it reads as « this event has a title » to
+                 * anything that does not think to trim it. One did, and a « Grande »
+                 * whose intitulé had been cleared by hand went on the home page with no
+                 * name at all.
+                 *
+                 * So the absence is stored as an absence. Rows written before this keep
+                 * their empty string until they are next saved, which is why the agenda
+                 * also treats one as no title rather than relying on this alone.
+                 */
+                beforeValidate: [
+                  ({ value }) => (typeof value === 'string' && !value.trim() ? null : value),
+                ],
+              },
+              admin: {
+                description:
+                  'Le nom de l’événement quand la catégorie ne suffit pas : « Assemblée générale », « Journée interclubs santé ».',
+              },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'startTime',
+                  type: 'text',
+                  label: 'Heure de début',
+                  validate: validateTime,
+                  admin: {
+                    placeholder: '09:00',
+                    width: '50%',
+                  },
+                },
+                {
+                  name: 'endTime',
+                  type: 'text',
+                  label: 'Heure de fin',
+                  validate: validateTime,
+                  admin: {
+                    placeholder: '11:30',
+                    width: '50%',
+                  },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'distance',
+                  type: 'number',
+                  label: 'Distance (km)',
+                  min: 0,
+                  admin: {
+                    placeholder: '11,9',
+                    step: 0.1,
+                    width: '50%',
+                  },
+                },
+                {
+                  name: 'elevationGain',
+                  type: 'number',
+                  label: 'Dénivelé positif (m)',
+                  min: 0,
+                  admin: {
+                    placeholder: '261',
+                    width: '50%',
+                  },
+                },
+              ],
+            },
+            {
+              name: 'membersOnly',
+              type: 'checkbox',
+              label: 'Réservé aux adhérent(e)s',
+              admin: {
+                description:
+                  'Affiche l’étiquette « Réservé aux adhérent(e)s » à côté du nom de l’événement.',
+              },
+            },
+            {
+              name: 'content',
+              type: 'richText',
+              label: 'Détails',
+              admin: {
+                description: 'Le texte affiché sur la carte, dans l’agenda.',
+              },
+              editor: richTextEditor,
+            },
+          ],
+        },
+        {
+          label: 'Contenu',
+          description:
+            'Facultatif. Une fois le contenu rempli, l’événement a sa propre page et sa carte y mène.',
+          fields: [
+            {
+              name: 'heroImage',
+              type: 'upload',
+              label: 'Image principale',
+              relationTo: 'media',
+            },
+            {
+              name: 'pageContent',
+              type: 'richText',
+              label: 'Contenu de la page',
+              admin: {
+                description: richTextLinkHint,
+              },
+              editor: richTextEditor,
+            },
+          ],
+        },
+      ],
     },
     {
       name: 'date',
@@ -145,66 +269,6 @@ export const Events: CollectionConfig<'events'> = {
         position: 'sidebar',
       },
     },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'startTime',
-          type: 'text',
-          label: 'Heure de début',
-          validate: validateTime,
-          admin: {
-            placeholder: '09:00',
-            width: '50%',
-          },
-        },
-        {
-          name: 'endTime',
-          type: 'text',
-          label: 'Heure de fin',
-          validate: validateTime,
-          admin: {
-            placeholder: '11:30',
-            width: '50%',
-          },
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        {
-          name: 'distance',
-          type: 'number',
-          label: 'Distance (km)',
-          min: 0,
-          admin: {
-            placeholder: '11,9',
-            step: 0.1,
-            width: '50%',
-          },
-        },
-        {
-          name: 'elevationGain',
-          type: 'number',
-          label: 'Dénivelé positif (m)',
-          min: 0,
-          admin: {
-            placeholder: '261',
-            width: '50%',
-          },
-        },
-      ],
-    },
-    {
-      name: 'membersOnly',
-      type: 'checkbox',
-      label: 'Réservé aux adhérent(e)s',
-      admin: {
-        description:
-          'Affiche l’étiquette « Réservé aux adhérent(e)s » à côté du nom de l’événement.',
-      },
-    },
     /**
      * Where the walk starts, as a document rather than as a line of the body
      * text and a Google Maps short link pasted beside it. The same places come
@@ -224,26 +288,6 @@ export const Events: CollectionConfig<'events'> = {
         description: 'Cherchez un lieu déjà utilisé, ou créez-le s’il est nouveau.',
         position: 'sidebar',
       },
-    },
-    {
-      name: 'content',
-      type: 'richText',
-      label: 'Détails',
-      admin: {
-        description: 'Tout ce qu’il faut savoir, présenté comme vous le souhaitez.',
-      },
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => {
-          return [
-            ...rootFeatures,
-            HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
-            BlocksFeature({ blocks: [Banner, Code, MediaBlock] }),
-            FixedToolbarFeature(),
-            InlineToolbarFeature(),
-            HorizontalRuleFeature(),
-          ]
-        },
-      }),
     },
     {
       // Superseded by `outingCategory` above, which is what typing an event

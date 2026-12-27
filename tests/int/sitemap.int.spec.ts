@@ -24,8 +24,8 @@ const servedRoutes = (dir: string = FRONTEND, segments: string[] = []): string[]
 
 type Args = Parameters<typeof sitemapEntries>[0]
 
-const build = ({ pages = [], posts = [] }: Partial<Omit<Args, 'siteUrl'>>) =>
-  sitemapEntries({ pages, posts, siteUrl: SITE })
+const build = ({ events = [], pages = [], posts = [] }: Partial<Omit<Args, 'siteUrl'>>) =>
+  sitemapEntries({ events, pages, posts, siteUrl: SITE })
 
 const urls = (entries: { url: string }[]) => entries.map((entry) => entry.url)
 
@@ -103,6 +103,12 @@ describe('sitemapEntries', () => {
 
     expect(urls(entries)).toContain(`${SITE}/news/assemblee-generale`)
     expect(urls(entries)).toContain(`${SITE}/programs/sortie-du-dimanche`)
+  })
+
+  it('adds the events that have a page', () => {
+    const entries = build({ events: [{ path: '/events/42-galette-des-rois' }] })
+
+    expect(urls(entries)).toContain(`${SITE}/events/42-galette-des-rois`)
   })
 
   it('skips a post with no slug to be addressed by', () => {

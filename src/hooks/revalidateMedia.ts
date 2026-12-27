@@ -14,6 +14,7 @@ import {
   refreshPostPages,
 } from '@/collections/Posts/hooks/revalidatePost'
 import { SITE_ASSET_FILENAMES } from '@/metadata/siteAssets'
+import { EVENT_PAGES } from '@/utilities/eventPath'
 
 /**
  * Expire the site assets when the document behind one is replaced.
@@ -226,6 +227,30 @@ const pathsShowingUpload = async (id: number | string, req: PayloadRequest) => {
 }
 
 /**
+ * Whether a published event's page draws this upload. Only the events that have
+ * a page are read, which are a handful.
+ */
+const isOnEventPage = async (id: number | string, req: PayloadRequest) => {
+  const { docs } = await req.payload.find({
+    collection: 'events',
+    depth: 0,
+    pagination: false,
+    req,
+    select: { content: true, heroImage: true, pageContent: true },
+    where: { and: [published, { pageContent: { exists: true } }] },
+  })
+
+  return docs.some(
+    (event) =>
+      isUpload(event.heroImage, id) ||
+      embedsUpload(event.pageContent, id) ||
+      embedsUpload(event.content, id),
+  )
+}
+
+const revalidateEventPages = () => revalidatePath(EVENT_PAGES, 'page')
+
+/**
  * Any write to a portrait's document refreshes the pages that draw it: a new
  * file renames the rungs out from under the cached `srcset`, and even an
  * edited alt text or crop reaches a profile card. The same goes for the home
@@ -258,6 +283,8 @@ export const revalidateMedia: CollectionAfterChangeHook = async ({
       revalidateGlobals(await globalsLinkingTo(doc.id, req))
 
       refreshPostPages(req, await pathsShowingUpload(doc.id, req))
+
+      if (await isOnEventPage(doc.id, req)) revalidateEventPages()
     }
   }
 
@@ -273,6 +300,9 @@ const HERO_BEING_DELETED = 'homeHeroBeingDeleted'
 /** The ids of agenda tiles being deleted. */
 const TILES_BEING_DELETED = 'agendaTilesBeingDeleted'
 
+/** The ids of uploads being deleted that an event's page draws. */
+const EVENT_UPLOADS_BEING_DELETED = 'eventUploadsBeingDeleted'
+
 /** The pages of the posts showing an upload being deleted, by its id. */
 const POST_PAGES_BEING_DELETED = 'postPagesBeingDeleted'
 
@@ -280,6 +310,9 @@ const GLOBALS_BEING_DELETED = 'linkingGlobalsBeingDeleted'
 
 const tilesBeingDeleted = (req: PayloadRequest) =>
   (req.context[TILES_BEING_DELETED] ??= new Set<number | string>()) as Set<number | string>
+
+const eventUploadsBeingDeleted = (req: PayloadRequest) =>
+  (req.context[EVENT_UPLOADS_BEING_DELETED] ??= new Set<number | string>()) as Set<number | string>
 
 const postPagesBeingDeleted = (req: PayloadRequest) =>
   (req.context[POST_PAGES_BEING_DELETED] ??= new Map<number | string, string[]>()) as Map<
@@ -320,6 +353,8 @@ export const notePortraitDelete: CollectionBeforeDeleteHook = async ({ id, req }
 
   if (await isAgendaTile(id, req)) tilesBeingDeleted(req).add(id)
 
+  if (await isOnEventPage(id, req)) eventUploadsBeingDeleted(req).add(id)
+
   postPagesBeingDeleted(req).set(id, await pathsShowingUpload(id, req))
 
   globalsBeingDeleted(req).set(id, await globalsLinkingTo(id, req))
@@ -342,6 +377,8 @@ export const revalidateMediaDelete: CollectionAfterDeleteHook = async ({ doc, id
     if (tilesBeingDeleted(req).has(id)) revalidateAgenda()
 
     refreshPostPages(req, postPagesBeingDeleted(req).get(id) ?? [])
+
+    if (eventUploadsBeingDeleted(req).has(id)) revalidateEventPages()
 
     revalidateGlobals(globalsBeingDeleted(req).get(id) ?? [])
   }

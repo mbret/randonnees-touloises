@@ -43,12 +43,14 @@ export const UNINDEXED_ROUTES = [
 
 /**
  * Pages whose addresses come from a document, so no list here can name them.
- * `/[slug]` is enumerated from the `pages` collection and the rest from `posts`;
+ * `/[slug]` is enumerated from the `pages` collection, `/events/[slug]` from the
+ * events that have a page, and the rest from `posts`;
  * they are named only so the route audit can tell a covered dynamic segment from
  * one nobody has thought about.
  */
 export const DYNAMIC_ROUTES = [
   '/[slug]',
+  '/events/[slug]',
   '/news/[slug]',
   '/news/page/[pageNumber]',
   '/programs/[slug]',
@@ -102,10 +104,12 @@ const documentEntry = (siteUrl: string, path: string, doc: Documented): SitemapE
  * starts at 2 and no address is claimed twice.
  */
 export const sitemapEntries = ({
+  events,
   pages,
   posts,
   siteUrl,
 }: {
+  events: { path: string; updatedAt?: string | null }[]
   pages: Documented[]
   posts: (Documented & Partial<Pick<Post, 'schedule'>>)[]
   siteUrl: string
@@ -123,6 +127,7 @@ export const sitemapEntries = ({
       .filter((page) => !unindexed.has(pagePath(page)))
       .map((page) => documentEntry(siteUrl, pagePath(page), page)),
     ...published.map((post) => documentEntry(siteUrl, postPath(post), post)),
+    ...events.map((event) => documentEntry(siteUrl, event.path, event)),
     ...Array.from({ length: Math.max(newsPages - 1, 0) }, (_, index) =>
       fileEntry(siteUrl, newsPagePath(index + 2)),
     ),

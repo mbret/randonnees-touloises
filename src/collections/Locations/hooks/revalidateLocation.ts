@@ -2,13 +2,14 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 
 import { revalidatePath } from 'next/cache'
 
+import { EVENT_PAGES } from '@/utilities/eventPath'
+
 import type { Location } from '@/payload-types'
 
 /**
  * A start location has no page of its own; it surfaces through the events that
- * point at it, and those only appear in the agenda on the home page. So a
- * correction to an address or a pin has the same reach as an edit to the event
- * itself, and refreshes the same one path.
+ * point at it, in the agenda on the home page and on the events' own pages. So
+ * a correction to an address or a pin refreshes both.
  *
  * Unconditional, unlike the events hook: there are no drafts here to rule a
  * write out, and a location is edited rarely enough that the occasional
@@ -19,6 +20,7 @@ const revalidateAgenda = (log: (message: string) => void) => {
   log('Revalidating the agenda')
 
   revalidatePath('/')
+  revalidatePath(EVENT_PAGES, 'page')
 }
 
 export const revalidateLocation: CollectionAfterChangeHook<Location> = ({

@@ -2,18 +2,28 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 
 import { revalidatePath } from 'next/cache'
 
+import { SITEMAP_PATH } from '@/seo/sitemap'
+import { EVENT_PAGES } from '@/utilities/eventPath'
+import { hasRichText } from '@/utilities/hasRichText'
+
 import type { Event } from '../../../payload-types'
 
 /**
- * Events have no page of their own; they only ever surface in the agenda on the
- * home page. So a write revalidates that, rather than a per-document path — it
- * is otherwise only re-rendered on a timer, which would leave a freshly
- * published event invisible for up to an hour.
+ * Every event surfaces in the agenda on the home page, so a write revalidates
+ * that. The page of an event that has one, and its line in the sitemap, are
+ * refreshed only when this write can have changed them.
  */
 const revalidateAgenda = (log: (message: string) => void) => {
   log('Revalidating the agenda')
 
   revalidatePath('/')
+}
+
+const revalidateEventPages = (...versions: (Event | undefined)[]) => {
+  if (!versions.some((version) => hasRichText(version?.pageContent))) return
+
+  revalidatePath(EVENT_PAGES, 'page')
+  revalidatePath(SITEMAP_PATH)
 }
 
 /**
@@ -40,6 +50,7 @@ export const revalidateEvent: CollectionAfterChangeHook<Event> = ({
 }) => {
   if (!context.disableRevalidate && affectsAgenda(doc, previousDoc)) {
     revalidateAgenda((message) => payload.logger.info(message))
+    revalidateEventPages(doc, previousDoc)
   }
 
   return doc
@@ -56,6 +67,7 @@ export const revalidateEventDelete: CollectionAfterDeleteHook<Event> = ({
 }) => {
   if (!context.disableRevalidate) {
     revalidateAgenda((message) => payload.logger.info(message))
+    revalidateEventPages(doc)
   }
 
   return doc

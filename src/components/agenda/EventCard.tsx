@@ -1,10 +1,12 @@
+import Link from 'next/link'
 import React from 'react'
 
 import type { AgendaEvent } from './groupEvents'
 
+import { ChevronRightIcon } from 'lucide-react'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
-import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { cn } from '@/components/ui'
 import { MembersOnlyPill } from './MembersOnlyPill'
 import { withOutingFigures } from './outingFigures'
@@ -16,13 +18,15 @@ import { StartLocationMap } from './StartLocationMap'
  * the leading column, then the kind of walk, where it starts, and the rest of
  * the details as the editor laid them out.
  *
- * The card has no fill of its own, and that is now the one thing separating it
- * from the programme cards it is otherwise built alike — see `ProgramCard`.
- * These are inert: text an editor typed, with nowhere to go, where every
- * programme card is a link. So a surface there says *there is an object here*,
- * and the bare outline here says *there is a block of text here*, which is
- * exactly what this is. Filling this one to match would take the distinction
- * back out again.
+ * Most cards have no fill of their own: they are text an editor typed, with
+ * nowhere to go. An event with a page of its own is a link, so it takes the
+ * surface, the hover and the chevron of the programme cards, which are links
+ * too — see `ProgramCard` for why each looks as it does. The fill is what tells
+ * the two apart before the cursor does.
+ *
+ * The link is the title's, stretched over the card, rather than one wrapped
+ * around it: the card already holds links, to the map and in the details, and
+ * an `<a>` cannot hold another. Those sit above the stretched one.
  *
  * The meeting point is the one detail lifted out of that rich text and given a
  * line of its own, because it is the only one a reader has to act on. The
@@ -75,6 +79,7 @@ export function EventCard({
   distance,
   elevationGain,
   endTime,
+  href,
   logo,
   membersOnly,
   startLocation,
@@ -85,7 +90,10 @@ export function EventCard({
   const details = withOutingFigures(content, { distance, elevationGain })
 
   return (
-    <Item variant="outline">
+    <Item
+      className={cn(href && 'bg-card hover:bg-accent dark:border-input relative duration-0')}
+      variant="outline"
+    >
       {(logo || startTime) && (
         <ItemMedia className="w-full flex-row items-center justify-start gap-3 min-[480px]:w-14 min-[480px]:flex-col min-[480px]:items-start min-[480px]:gap-2">
           {logo && (
@@ -112,7 +120,16 @@ export function EventCard({
          * that need it, and makes true what the note below already claimed. */}
         {title && (
           <ItemTitle className="flex-wrap text-base">
-            {title}
+            {href ? (
+              <Link
+                className="after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+                href={href}
+              >
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
             {/* The category's figures, set as data next to a name — the same
              * treatment the times get. `ItemTitle` is already a flex row, so
              * the pair wraps as a unit on a narrow card. */}
@@ -150,12 +167,14 @@ export function EventCard({
             {membersOnly && <MembersOnlyPill />}
           </ItemTitle>
         )}
-        {startLocation && <StartLocation className="mt-0.5" location={startLocation} />}
+        {startLocation && (
+          <StartLocation className="mt-0.5 [&_a]:relative" location={startLocation} />
+        )}
         {details && (
           <RichText
             className={cn(
               'text-muted-foreground space-y-1 text-sm',
-              '[&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-primary',
+              '[&_a]:relative [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-primary',
               '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5',
               '[&_:is(h1,h2,h3,h4)]:text-foreground [&_:is(h1,h2,h3,h4)]:font-semibold',
             )}
@@ -170,6 +189,15 @@ export function EventCard({
           drawn at all. Putting it here means the order the card is read in and
           the order it is laid out in are the same one. */}
       {startLocation && <StartLocationMap location={startLocation} />}
+      {href && (
+        <ItemActions>
+          <ChevronRightIcon
+            aria-hidden="true"
+            className="text-muted-foreground size-3.5 transition-[color,translate] group-hover/item:text-foreground motion-safe:group-hover/item:translate-x-0.5"
+            strokeWidth={1.5}
+          />
+        </ItemActions>
+      )}
     </Item>
   )
 }
