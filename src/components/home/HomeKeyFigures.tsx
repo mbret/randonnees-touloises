@@ -1,18 +1,15 @@
 import React from 'react'
 
 import { Figure } from '@/components/common/Figure'
-import { HOME_FIGURES, KEY_FIGURES } from '@/data/keyFigures'
+import { getKeyFigures } from '@/utilities/getKeyFigures'
 
 /**
  * The club stated in four numbers, directly under the hero.
  *
  * Written twice on purpose, once for each thing it has to be, with only one of
- * the two ever rendered. The alternative — one markup bent into both shapes —
- * needed a short label and a join flag stored beside each figure, which put the
- * wording of a sentence into a data file and still read worse than either shape
- * written plainly. Nothing is duplicated that matters: the numbers come from
- * `keyFigures.ts` in both, so they cannot drift, and `display: none` keeps the
- * unused shape out of the accessibility tree.
+ * the two ever rendered. The numbers come from `getKeyFigures` in both, so they
+ * cannot drift, and `display: none` keeps the unused shape out of the
+ * accessibility tree.
  *
  * From `sm` up it is a band: four cells divided by rules that run its full
  * height, from the hero's edge down to the bottom rule. Its padding steps with
@@ -28,25 +25,27 @@ import { HOME_FIGURES, KEY_FIGURES } from '@/data/keyFigures'
  * joined rather than separated because they are the same season counted two
  * ways, which also lets the year be said once.
  */
-export function HomeKeyFigures() {
+export async function HomeKeyFigures() {
+  const { members, leaders, outings, kilometres, year } = await getKeyFigures()
+
   return (
     <section aria-label="Le club en chiffres" className="border-border border-b">
       <p className="text-muted-foreground container py-3.5 text-sm leading-relaxed sm:hidden">
-        <Figure>{KEY_FIGURES.members.value}</Figure> adhérents{' '}
+        <Figure>{members.value}</Figure> {members.shortLabel}{' '}
         <span aria-hidden className="text-border mx-1">
           ·
         </span>{' '}
-        <Figure>{KEY_FIGURES.leaders.value}</Figure> animateurs{' '}
+        <Figure>{leaders.value}</Figure> {leaders.shortLabel}{' '}
         <span aria-hidden className="text-border mx-1">
           ·
         </span>{' '}
-        <Figure>{KEY_FIGURES.outings.value}</Figure> randonnées &amp;{' '}
-        <Figure>{KEY_FIGURES.kilometres.value}</Figure> km en 2025
+        <Figure>{outings.value}</Figure> {outings.shortLabel} &amp;{' '}
+        <Figure>{kilometres.value}</Figure> {kilometres.shortLabel} en {year}
       </p>
 
       <div className="container hidden sm:grid sm:grid-cols-4 sm:divide-x sm:divide-border">
-        {HOME_FIGURES.map(({ label, value }) => (
-          <p className="px-4 py-6 first:pl-0 last:pr-0 lg:px-6 lg:py-10" key={label}>
+        {[members, leaders, outings, kilometres].map(({ label, value }, index) => (
+          <p className="px-4 py-6 first:pl-0 last:pr-0 lg:px-6 lg:py-10" key={index}>
             <Figure>
               <span className="block text-3xl leading-none lg:text-4xl">{value}</span>
             </Figure>

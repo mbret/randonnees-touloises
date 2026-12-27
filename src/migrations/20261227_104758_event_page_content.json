@@ -20594,6 +20594,174 @@
           "primaryKey": false,
           "notNull": false
         },
+        "hero_title": {
+          "name": "hero_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Randonnées Touloises'"
+        },
+        "hero_tagline": {
+          "name": "hero_tagline",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Partager le plaisir de la randonnée, depuis 1987.'"
+        },
+        "hero_highlight": {
+          "name": "hero_highlight",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'depuis 1987'"
+        },
+        "hero_intro": {
+          "name": "hero_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Six sorties par semaine autour de Toul, pour tous les niveaux, encadrées par des animateurs et animatrices diplômés.'"
+        },
+        "hero_agenda_button": {
+          "name": "hero_agenda_button",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Prochaines sorties'"
+        },
+        "hero_programs_button": {
+          "name": "hero_programs_button",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Programme et séjours'"
+        },
+        "figures_members_value": {
+          "name": "figures_members_value",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'260'"
+        },
+        "figures_members_label": {
+          "name": "figures_members_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Adhérents'"
+        },
+        "figures_members_short_label": {
+          "name": "figures_members_short_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'adhérents'"
+        },
+        "figures_leaders_value": {
+          "name": "figures_leaders_value",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'20'"
+        },
+        "figures_leaders_label": {
+          "name": "figures_leaders_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Animateurs et animatrices diplômés'"
+        },
+        "figures_leaders_short_label": {
+          "name": "figures_leaders_short_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'animateurs'"
+        },
+        "figures_year": {
+          "name": "figures_year",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'2025'"
+        },
+        "figures_outings_value": {
+          "name": "figures_outings_value",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'342'"
+        },
+        "figures_outings_label": {
+          "name": "figures_outings_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Randonnées'"
+        },
+        "figures_outings_short_label": {
+          "name": "figures_outings_short_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'randonnées'"
+        },
+        "figures_kilometres_value": {
+          "name": "figures_kilometres_value",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'59 000'"
+        },
+        "figures_kilometres_label": {
+          "name": "figures_kilometres_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Kilomètres parcourus'"
+        },
+        "figures_kilometres_short_label": {
+          "name": "figures_kilometres_short_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'km'"
+        },
+        "agenda_title": {
+          "name": "agenda_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Nos sorties du mois'"
+        },
+        "agenda_intro": {
+          "name": "agenda_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Sauf modification du parcours pendant la randonnée (cela peut arriver !), les km et D+ (somme de toutes les montées du parcours) annoncés sont ceux calculés et indiqués par l’application Visorando, utilisée par la majorité des animateurs.'"
+        },
+        "programs_title": {
+          "name": "programs_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Programme hebdomadaire'"
+        },
+        "programs_intro": {
+          "name": "programs_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Les sorties à la journée, les week-ends et les séjours ouverts aux inscriptions.'"
+        },
+        "programs_button": {
+          "name": "programs_button",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Voir tout le programme'"
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -21583,6 +21751,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "46c35550-4152-417f-9d66-77e5e7856ff3",
+  "id": "1f280d4f-bf12-4e02-b5ec-30f88e6e1925",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

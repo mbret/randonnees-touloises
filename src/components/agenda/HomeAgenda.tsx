@@ -1,5 +1,7 @@
 import React from 'react'
 
+import { getCachedGlobal } from '@/utilities/getGlobals'
+
 import { AgendaMonth } from './AgendaMonth'
 import { AgendaMonthTabs } from './AgendaMonthTabs'
 import { getAgendaEvents } from './getAgendaEvents'
@@ -19,17 +21,17 @@ import { groupEventsByMonth } from './groupEvents'
  * page, same as the site it replaces — so `/activities` links here by anchor.
  */
 export async function HomeAgenda() {
-  const months = groupEventsByMonth(await getAgendaEvents())
+  const [{ agendaTitle, agendaIntro }, events] = await Promise.all([
+    getCachedGlobal('general', 1)(),
+    getAgendaEvents(),
+  ])
+  const months = groupEventsByMonth(events)
 
   return (
     <section className="container scroll-mt-24 py-16 md:py-24" id="agenda">
       <div className="text-center">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Nos sorties du mois</h2>
-        <p className="text-muted-foreground mt-4 text-sm leading-relaxed">
-          Sauf modification du parcours pendant la randonnée (cela peut arriver !), les km et D+
-          (somme de toutes les montées du parcours) annoncés sont ceux calculés et indiqués par
-          l’application Visorando, utilisée par la majorité des animateurs.
-        </p>
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{agendaTitle}</h2>
+        <p className="text-muted-foreground mt-4 text-sm leading-relaxed">{agendaIntro}</p>
       </div>
 
       {months.length === 0 ? (

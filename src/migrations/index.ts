@@ -27,9 +27,10 @@ import * as migration_20261004_120000_normalise_adherent_phones from './20261004
 import * as migration_20261015_144900_contact_form_global from './20261015_144900_contact_form_global';
 import * as migration_20261017_120405_remove_content_password from './20261017_120405_remove_content_password';
 import * as migration_20261203_125541_link_to_media from './20261203_125541_link_to_media';
+import * as migration_20261227_102938_home_page_texts from './20261227_102938_home_page_texts';
 import * as migration_20261227_103112_event_distance_and_elevation from './20261227_103112_event_distance_and_elevation';
 import * as migration_20261227_103402_event_members_only from './20261227_103402_event_members_only';
-import * as migration_20261227_103713_event_page_content from './20261227_103713_event_page_content';
+import * as migration_20261227_104758_event_page_content from './20261227_104758_event_page_content';
 
 export const migrations = [
   {
@@ -178,6 +179,11 @@ export const migrations = [
     name: '20261203_125541_link_to_media',
   },
   {
+    up: migration_20261227_102938_home_page_texts.up,
+    down: migration_20261227_102938_home_page_texts.down,
+    name: '20261227_102938_home_page_texts',
+  },
+  {
     up: migration_20261227_103112_event_distance_and_elevation.up,
     down: migration_20261227_103112_event_distance_and_elevation.down,
     name: '20261227_103112_event_distance_and_elevation',
@@ -188,8 +194,8 @@ export const migrations = [
     name: '20261227_103402_event_members_only',
   },
   {
-    up: migration_20261227_103713_event_page_content.up,
-    down: migration_20261227_103713_event_page_content.down,
-    name: '20261227_103713_event_page_content'
+    up: migration_20261227_104758_event_page_content.up,
+    down: migration_20261227_104758_event_page_content.down,
+    name: '20261227_104758_event_page_content'
   },
 ];

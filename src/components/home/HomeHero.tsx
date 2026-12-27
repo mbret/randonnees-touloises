@@ -4,6 +4,7 @@ import { ImagePlaceholder } from '@/components/common/ImagePlaceholder'
 import { cn } from '@/components/ui'
 import { buttonVariants } from '@/components/ui/button'
 import { getCachedGlobal } from '@/utilities/getGlobals'
+import { keepNumbersWhole } from '@/utilities/keepNumbersWhole'
 import { Media } from '@/components/Media'
 
 /**
@@ -126,6 +127,17 @@ const TOP_SCRIM = [
   'oklch(0.2 0 0 / 0%) 235px)',
 ].join(' ')
 
+/** The tagline on either side of the words in orange, or whole when none are. */
+const splitTagline = (tagline: string, highlight?: string | null): [string, string?] => {
+  const start = highlight ? tagline.indexOf(highlight) : -1
+  if (!highlight || start === -1) return [keepNumbersWhole(tagline)]
+
+  return [
+    keepNumbersWhole(tagline.slice(0, start)),
+    keepNumbersWhole(tagline.slice(start + highlight.length)),
+  ]
+}
+
 /**
  * The opening of the home page: what the club does, and the two ways into the
  * page below it.
@@ -146,9 +158,8 @@ const TOP_SCRIM = [
  * programme lists the outings you sign up for. Both targets already carry
  * `scroll-mt-24`, so neither lands under the sticky header.
  *
- * The photograph behind all of it comes from « Réglages généraux » in the admin
- * panel, and from nowhere else — the one part of a page that is not a CMS page
- * the club asked to be able to edit. What the scrims above are measured against
+ * The words and the photograph behind them come from « Page d’accueil » in the
+ * admin panel, and from nowhere else. What the scrims above are measured against
  * holds whatever they upload, because the ramps darken the band the text sits
  * in rather than the picture; a photograph much lighter than the one this was
  * drawn on is the case to re-measure if the contrast ever looks thin.
@@ -159,9 +170,10 @@ export async function HomeHero() {
    * id. `getCachedGlobal` is an `unstable_cache`, so this neither reaches the
    * database on every request nor makes the home page dynamic — the page stays
    * prerendered, and the global's `afterChange` hook expires it the moment the
-   * picture is swapped.
+   * picture or a text is changed.
    */
   const general = await getCachedGlobal('general', 1)()
+  const [beforeHighlight, afterHighlight] = splitTagline(general.heroTagline, general.heroHighlight)
   const photograph = typeof general.homeHeroImage === 'object' ? general.homeHeroImage : null
 
   return (
@@ -256,7 +268,7 @@ export async function HomeHero() {
             the `leading-[1.05]` this heading wears on a phone sets it. Without
             an override the kicker would be 18px type on a 18.9px line. */}
         <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:mb-2 sm:text-lg sm:leading-6 sm:tracking-[0.14em] sm:uppercase">
-          Randonnées Touloises
+          {general.heroTitle}
         </h1>
 
         {/* A paragraph on a phone at 18px and 500 — enough to read as the
@@ -264,15 +276,22 @@ export async function HomeHero() {
             heading again from `sm`: display face, bold, `leading-[1.08]`, the
             same `24ch` measure against the same 36px Archivo.
 
-            `depuis&nbsp;1987` keeps `text-balance` from stranding the year on a
-            line of its own. No `max-w` on the phone side: at 34ch the cap fell
-            within a few pixels of the line's natural width, so it decided
-            between one line and two on a coin toss and flipped between widths
-            that should have looked identical. The container breaks it into two
-            balanced lines without help. */}
+            `keepNumbersWhole` keeps `text-balance` from stranding the year of
+            « depuis 1987 » on a line of its own. No `max-w` on the phone side:
+            at 34ch the cap fell within a few pixels of the line's natural
+            width, so it decided between one line and two on a coin toss and
+            flipped between widths that should have looked identical. The
+            container breaks it into two balanced lines without help. */}
         <p className="mt-3 text-lg leading-snug font-medium text-balance sm:font-display sm:mt-0 sm:max-w-[24ch] sm:text-4xl sm:leading-[1.08] sm:font-bold sm:tracking-tight lg:text-5xl">
-          Partager le plaisir de la randonnée,{' '}
-          <span className="text-brand-orange">depuis&nbsp;1987</span>.
+          {beforeHighlight}
+          {afterHighlight !== undefined && (
+            <>
+              <span className="text-brand-orange">
+                {keepNumbersWhole(general.heroHighlight ?? '')}
+              </span>
+              {afterHighlight}
+            </>
+          )}
         </p>
 
         {/* Gone below `sm`. On a phone this wraps to three or four lines and
@@ -286,8 +305,7 @@ export async function HomeHero() {
             condenses to a single line at the same breakpoint, already says
             something concrete about the club there. */}
         <p className="text-foreground/90 mt-4 hidden max-w-[46ch] leading-relaxed sm:block sm:text-lg">
-          Six sorties par semaine autour de Toul, pour tous les niveaux, encadrées par des
-          animateurs et animatrices diplômés.
+          {general.heroIntro}
         </p>
 
         {/* Plain anchors rather than `next/link`. These go nowhere — they move
@@ -299,7 +317,7 @@ export async function HomeHero() {
             keeps `scroll-mt-24` doing the work rather than a scroll handler. */}
         <div className="mt-7 flex flex-wrap gap-3">
           <a className={buttonVariants({ size: 'lg' })} href="#agenda">
-            Prochaines sorties
+            {general.heroAgendaButton}
           </a>
           {/* `ghost` rather than `outline`: the outline variant fills itself
               with the page background, which on a photograph is a cream
@@ -309,7 +327,7 @@ export async function HomeHero() {
             className={cn(buttonVariants({ variant: 'ghost', size: 'lg' }), 'border')}
             href="#programs"
           >
-            Programme et séjours
+            {general.heroProgramsButton}
           </a>
         </div>
       </div>
