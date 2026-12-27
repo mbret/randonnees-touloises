@@ -1,4 +1,6 @@
-import type { CollectionConfig, PayloadRequest } from 'payload'
+import type { CollectionConfig, FilterOptions, PayloadRequest, Where } from 'payload'
+
+import type { Event } from '@/payload-types'
 
 import {
   BlocksFeature,
@@ -16,6 +18,7 @@ import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { richTextLinkHint } from '@/fields/defaultLexical'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { hasRichText } from '@/utilities/hasRichText'
+import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { checkRole } from '@/access/utilities'
 import { revalidateEvent, revalidateEventDelete } from './hooks/revalidateEvent'
 
@@ -35,6 +38,18 @@ const previewPath = (data: Record<string, unknown>, req: PayloadRequest) =>
   data?.id && hasRichText(data.pageContent)
     ? generatePreviewPath({ slug: String(data.id), collection: 'events', req })
     : null
+
+/**
+ * The animateurs, plus whoever the event already names: Payload checks this on
+ * save, and an old event must stay editable once its animateur has stopped.
+ */
+const animateurOptions: FilterOptions<Event> = ({ data }): Where => {
+  const animateurs: Where = { isAnimateur: { equals: true } }
+
+  return data?.animateurs?.length
+    ? { or: [animateurs, { id: { in: data.animateurs } }] }
+    : animateurs
+}
 
 /** Wall-clock time as the programme announces it, e.g. `08:30`. */
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -170,6 +185,34 @@ export const Events: CollectionConfig<'events'> = {
                   },
                 },
               ],
+            },
+            {
+              name: 'animateurs',
+              type: 'relationship',
+              label: 'Animateurs',
+              relationTo: 'adherents',
+              hasMany: true,
+              // The site prints these names with the fiches' own access check
+              // overridden, and any account can write events: without this, one could
+              // read back the name behind a guessed fiche id.
+              access: {
+                create: adminOnlyFieldAccess,
+                read: adminOnlyFieldAccess,
+                update: adminOnlyFieldAccess,
+              },
+              admin: {
+                description:
+                  'Les adhérents dont la fiche est cochée « Animateur ou animatrice ». La carte affiche leur prénom.',
+              },
+              filterOptions: animateurOptions,
+            },
+            {
+              name: 'ledByBoard',
+              type: 'checkbox',
+              label: 'Animé par le conseil d’administration',
+              admin: {
+                description: 'Affiche « Conseil d’Administration » comme animateur.',
+              },
             },
             {
               type: 'row',

@@ -1444,6 +1444,14 @@ export interface Event {
   title?: string | null;
   startTime?: string | null;
   endTime?: string | null;
+  /**
+   * Les adhérents dont la fiche est cochée « Animateur ou animatrice ». La carte affiche leur prénom.
+   */
+  animateurs?: (number | Adherent)[] | null;
+  /**
+   * Affiche « Conseil d’Administration » comme animateur.
+   */
+  ledByBoard?: boolean | null;
   distance?: number | null;
   elevationGain?: number | null;
   /**
@@ -2240,6 +2248,8 @@ export interface EventsSelect<T extends boolean = true> {
   title?: T;
   startTime?: T;
   endTime?: T;
+  animateurs?: T;
+  ledByBoard?: T;
   distance?: T;
   elevationGain?: T;
   membersOnly?: T;

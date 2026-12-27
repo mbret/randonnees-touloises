@@ -5,6 +5,10 @@ const find = vi.fn()
 vi.mock('@payload-config', () => ({ default: {} }))
 vi.mock('payload', () => ({ getPayload: async () => ({ find }) }))
 
+const readAnimateurs = vi.fn(async () => new Map<number, string[]>())
+
+vi.mock('@/components/agenda/readAnimateurs', () => ({ readAnimateurs: () => readAnimateurs() }))
+
 const { getAgendaEvents } = await import('@/components/agenda/getAgendaEvents')
 
 type Doc = Record<string, unknown>
@@ -166,5 +170,16 @@ describe('whether a card links to a page', () => {
     database([event({ id: 42, title: 'Galette des Rois' })])
 
     expect((await getAgendaEvents())[0]).not.toHaveProperty('href')
+  })
+})
+
+describe('who leads an event', () => {
+  it('reaches the card of that event', async () => {
+    readAnimateurs.mockResolvedValueOnce(new Map([[7, ['Pascal']]]))
+    database([event({ id: 7, title: 'Grande' }), event({ id: 8, title: 'Petite' })])
+
+    const events = await getAgendaEvents()
+
+    expect(events.map(({ animateurs }) => animateurs)).toEqual([['Pascal'], undefined])
   })
 })

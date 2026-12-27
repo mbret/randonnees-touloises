@@ -9,6 +9,7 @@ import { revalidatePath } from 'next/cache'
 
 import type { Adherent } from '@/payload-types'
 
+import { EVENT_PAGES } from '@/utilities/eventPath'
 import { pagePath } from '@/utilities/pagePath'
 
 /**
@@ -117,6 +118,29 @@ export const revalidatePagesShowingAdherents = async (req: PayloadRequest) => {
   }
 }
 
+/** What the agenda and the events' own pages print of whoever leads an event. */
+const namedOnEvents = (adherent: Partial<Adherent> | undefined) =>
+  JSON.stringify([
+    adherent?.firstName ?? null,
+    adherent?.lastName ?? null,
+    Boolean(adherent?.isAnimateur),
+  ])
+
+/** One more or one fewer « Daniel » can also change how the others are printed. */
+const affectsEvents = (
+  doc: Adherent,
+  previousDoc: Adherent | undefined,
+  operation: 'create' | 'update',
+) =>
+  operation === 'create'
+    ? Boolean(doc.isAnimateur)
+    : namedOnEvents(doc) !== namedOnEvents(previousDoc)
+
+const revalidateEvents = () => {
+  revalidatePath('/')
+  revalidatePath(EVENT_PAGES, 'page')
+}
+
 export const revalidateAdherentPages: CollectionAfterChangeHook<Adherent> = async ({
   doc,
   operation,
@@ -125,6 +149,8 @@ export const revalidateAdherentPages: CollectionAfterChangeHook<Adherent> = asyn
 }) => {
   if (!req.context.disableRevalidate && affectsPages(doc, previousDoc, operation)) {
     await revalidatePagesShowingAdherents(req)
+
+    if (affectsEvents(doc, previousDoc, operation)) revalidateEvents()
   }
 
   return doc
@@ -140,7 +166,10 @@ export const revalidateAdherentPagesDelete: CollectionAfterDeleteHook<Adherent> 
   doc,
   req,
 }) => {
-  if (!req.context.disableRevalidate) await revalidatePagesShowingAdherents(req)
+  if (!req.context.disableRevalidate) {
+    await revalidatePagesShowingAdherents(req)
+    revalidateEvents()
+  }
 
   return doc
 }
