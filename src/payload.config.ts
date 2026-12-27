@@ -123,6 +123,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     user: Users.slug,
+    // The admin panel needs no generated image, so `/api/og` draws none.
+    meta: { defaultOGImageType: 'off' },
     livePreview: {
       breakpoints: [
         {
@@ -199,6 +201,8 @@ export default buildConfig({
   cors: [getServerSideURL()].filter(Boolean),
   email,
   globals: [Header, Footer, General, ContactForm],
+  // Nothing calls GraphQL: the site and the admin panel use the Local API and REST.
+  graphQL: { disable: true },
   plugins: [
     ...plugins,
     // Registered either way so the generated admin import map does not depend on
