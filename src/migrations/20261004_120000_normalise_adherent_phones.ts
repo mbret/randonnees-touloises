@@ -6,7 +6,7 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
  * blank turned into NULL — the same reading as `sheetPhone`.
  *
  * Numbers saved before the field normalised its input still read
- * `06 15 10 59 93`, and the import, which writes `0615105993`, saw every one of
+ * `06 xx xx xx xx`, and the import, which writes `06xxxxxxxx`, saw every one of
  * them as a change. No schema change: the snapshot is the previous one.
  *
  * `down` does nothing. The spacing each number was typed with is not kept
