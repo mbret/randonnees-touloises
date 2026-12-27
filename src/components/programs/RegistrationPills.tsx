@@ -6,7 +6,8 @@ import { CalendarClockIcon, CalendarOffIcon, UsersIcon } from 'lucide-react'
 import { cn } from '@/components/ui'
 import { formatDeadline } from './formatSchedule'
 
-const PILL = 'inline-flex w-fit items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium'
+export const PILL =
+  'inline-flex w-fit items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium'
 
 /**
  * What the club has said about joining, as pills under the date.

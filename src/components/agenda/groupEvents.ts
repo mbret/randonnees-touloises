@@ -35,6 +35,12 @@ export type AgendaEvent = {
   date: string
   startTime?: string
   endTime?: string
+  /** Kilometres. */
+  distance?: number
+  /** Metres climbed over the whole walk, the « D+ ». */
+  elevationGain?: number
+  /** Announced with a tag, for the few events closed to people outside the club. */
+  membersOnly?: boolean
   /** Whatever the entry needs to say, laid out however the editor wants. */
   content?: Event['content']
   /**
