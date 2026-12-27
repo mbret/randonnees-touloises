@@ -2,13 +2,12 @@ import React from 'react'
 
 import type { Post } from '@/payload-types'
 
-import { Media } from '@/components/Media'
 import { formatAuthors } from '@/utilities/formatAuthors'
 import { formatSchedule } from '@/components/programs/formatSchedule'
 import { RegistrationPills } from '@/components/programs/RegistrationPills'
 import { registrationStatus } from '@/components/programs/registrationStatus'
+import { ImageHero } from '@/heros/ImageHero'
 import { dayInFrance } from '@/utilities/parisDay'
-import { getCachedMedias } from '@/metadata/getMedias'
 
 type HeadingProps = {
   authors?: string
@@ -20,10 +19,10 @@ type HeadingProps = {
   when?: string
 }
 
-/** The title and its two subtitles, shared by both treatments below. */
+/** The title and its two subtitles. */
 function PostHeading({ authors, startDate, status, title, when }: HeadingProps) {
   return (
-    <div className="col-start-1 col-span-1 md:col-start-2 md:col-span-2">
+    <>
       <h1 className="mb-6 text-3xl md:text-5xl lg:text-6xl">{title}</h1>
 
       {(when || authors) && (
@@ -47,18 +46,12 @@ function PostHeading({ authors, startDate, status, title, when }: HeadingProps) 
           <RegistrationPills startDate={startDate} status={status} />
         </div>
       )}
-    </div>
+    </>
   )
 }
 
 /**
  * The head of a post.
- *
- * With an image it is the full-bleed treatment: the picture behind, a gradient
- * up from the bottom and the title in white over it. Without one there is
- * nothing to put behind the title, so the hero collapses to a plain header
- * rather than reserving a screenful of empty gradient — which is the normal
- * case here, since most programme entries carry no picture at all.
  *
  * The date shown is the date of the outing, not the day the post was written:
  * these are announcements, and `publishedAt` says nothing a reader wants. It
@@ -66,12 +59,8 @@ function PostHeading({ authors, startDate, status, title, when }: HeadingProps) 
  */
 export const PostHero: React.FC<{
   post: Post
-}> = async ({ post }) => {
+}> = ({ post }) => {
   const { heroImage, populatedAuthors, schedule, title } = post
-  const medias = await getCachedMedias()()
-  const heroMedia = typeof heroImage === 'object' ? heroImage : null
-  const placeholderMedia = medias?.find((m) => m.filename === 'post_placeholder')
-  const media = heroMedia ?? placeholderMedia
   const authors =
     populatedAuthors && populatedAuthors.length > 0 ? formatAuthors(populatedAuthors) : ''
   const when = schedule?.startDate
@@ -90,35 +79,15 @@ export const PostHero: React.FC<{
     openToAll: schedule?.openToAll,
   })
 
-  const onImage = Boolean(media) && typeof media !== 'string'
-  const heading = (
-    <PostHeading
-      authors={authors || undefined}
-      startDate={startDate}
-      status={status}
-      title={title}
-      when={when}
-    />
-  )
-
-  if (!onImage) {
-    /* The breathing room under the header, which only this treatment wants.
-       The full-bleed one below runs the photograph straight up to the bar. */
-    return <header className="container pt-16">{heading}</header>
-  }
-
   return (
-    <div className="relative flex items-end">
-      <div className="container relative z-10 pb-8 text-white">{heading}</div>
-      {/* `rem` rather than `vh`, capped by it. Sized to the window, the hero
-          grew while the title it frames did not — 84% of `HomeHero` on a
-          phone, 169% on a tall monitor. The cap is because `md` is a width
-          breakpoint: a phone held sideways is 844x390, wide enough for `md`
-          and too short for a 416px floor. */}
-      <div className="min-h-[min(20rem,50vh)] select-none md:min-h-[min(26rem,60vh)] lg:min-h-[min(30rem,60vh)]">
-        <Media fill priority imgClassName="-z-10 object-cover" resource={media} />
-        <div className="bg-linear-to-t pointer-events-none absolute bottom-0 left-0 h-[90%] w-full from-black to-transparent" />
-      </div>
-    </div>
+    <ImageHero image={heroImage}>
+      <PostHeading
+        authors={authors || undefined}
+        startDate={startDate}
+        status={status}
+        title={title}
+        when={when}
+      />
+    </ImageHero>
   )
 }

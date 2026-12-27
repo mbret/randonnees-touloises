@@ -1,3 +1,4 @@
+import { CLUB_MOSAIC } from '@/utilities/clubMap'
 import { TILE_ZOOM } from '@/utilities/mapTiles'
 
 /**
@@ -22,7 +23,8 @@ import { TILE_ZOOM } from '@/utilities/mapTiles'
  * pinned to the one the cards draw and the coordinates must be plain numbers
  * inside the world at that zoom, so this path cannot be pointed at anything
  * else — not another host, not another kind of file, and not enough of the
- * world to be worth using as somebody else's tile server.
+ * world to be worth using as somebody else's tile server. The contact page's
+ * map is closer in: at its zoom, this path serves that map's tiles and no other.
  */
 
 const TILE_HOST = 'https://tile.openstreetmap.org'
@@ -45,7 +47,7 @@ const USER_AGENT = 'randonnees-touloises.net (randonneestouloises@gmail.com)'
  */
 const CACHE_CONTROL = 'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800'
 
-/** How many tiles across the world is at the zoom we serve. */
+/** How many tiles across the world is at the cards' zoom. */
 const TILE_COUNT = 2 ** TILE_ZOOM
 
 type Args = { params: Promise<{ x: string; y: string; zoom: string }> }
@@ -56,18 +58,24 @@ type Args = { params: Promise<{ x: string; y: string; zoom: string }> }
  */
 const tileNumber = (value: string) => (/^\d{1,7}$/.test(value) ? Number(value) : undefined)
 
+const isCardTile = (zoom: number, x: number, y: number) =>
+  zoom === TILE_ZOOM && x < TILE_COUNT && y < TILE_COUNT
+
+const isClubTile = (zoom: number, x: number, y: number) =>
+  CLUB_MOSAIC.tiles.some((tile) => tile.z === zoom && tile.x === x && tile.y === y)
+
 export const GET = async (_request: Request, { params }: Args): Promise<Response> => {
   const { x, y, zoom } = await params
 
+  const level = tileNumber(zoom)
   const column = tileNumber(x)
   const row = tileNumber(y)
 
   const asked =
-    tileNumber(zoom) === TILE_ZOOM &&
+    level !== undefined &&
     column !== undefined &&
     row !== undefined &&
-    column < TILE_COUNT &&
-    row < TILE_COUNT
+    (isCardTile(level, column, row) || isClubTile(level, column, row))
 
   /* Not « bad request »: a tile that does not exist is a tile that does not
    * exist, and a 404 is also what a crawler should be told about a guessed URL. */
@@ -76,7 +84,7 @@ export const GET = async (_request: Request, { params }: Args): Promise<Response
   let upstream: Response
 
   try {
-    upstream = await fetch(`${TILE_HOST}/${TILE_ZOOM}/${column}/${row}.png`, {
+    upstream = await fetch(`${TILE_HOST}/${level}/${column}/${row}.png`, {
       headers: { 'User-Agent': USER_AGENT },
     })
   } catch {

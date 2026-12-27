@@ -5,6 +5,8 @@ import type { Media } from '@/payload-types'
 
 import type { AgendaEvent, AgendaLocation } from './groupEvents'
 import { dayInFrance, outingName, todayInFrance } from './groupEvents'
+import { eventPath } from '@/utilities/eventPath'
+import { hasRichText } from '@/utilities/hasRichText'
 
 /**
  * How far back the query reaches beyond the cutoff day. The database filter can
@@ -123,9 +125,7 @@ const readStartLocations = async (
 /**
  * Every published event from today onwards, in the flat shape the agenda groups.
  *
- * Events carry no page of their own, so this is a plain read of the collection —
- * no slugs to resolve, and nothing populated beyond the one relationship that
- * can hold the outing's name.
+ * Nothing is populated beyond the two relationships a card prints.
  */
 export const getAgendaEvents = async (): Promise<AgendaEvent[]> => {
   const payload = await getPayload({ config: configPromise })
@@ -153,13 +153,14 @@ export const getAgendaEvents = async (): Promise<AgendaEvent[]> => {
 
     const category =
       typeof doc.outingCategory === 'number' ? categories.get(doc.outingCategory) : undefined
+    const name = outingName(doc.title, category?.title)
 
     return [
       {
         // The title is the exception — « Journée interclubs santé » — and the
         // category is the rule. Publishing an event with neither is refused, so
         // one of the two is always here.
-        title: outingName(doc.title, category?.title),
+        title: name,
         // The category's figures follow its name onto the card, and only its
         // name: an event that titles itself is the very walk « 11 à 15 km »
         // may not describe. Whether it did is read the way `outingName` reads
@@ -178,6 +179,7 @@ export const getAgendaEvents = async (): Promise<AgendaEvent[]> => {
         elevationGain: doc.elevationGain ?? undefined,
         membersOnly: doc.membersOnly ?? undefined,
         content: doc.content,
+        ...(hasRichText(doc.pageContent) ? { href: eventPath({ id: doc.id, name }) } : {}),
         ...(typeof doc.startLocation === 'number' && startLocations.has(doc.startLocation)
           ? { startLocation: startLocations.get(doc.startLocation) }
           : {}),

@@ -54,6 +54,8 @@ export type AgendaEvent = {
    * Absent on an event nobody has linked yet, which the card simply omits.
    */
   startLocation?: AgendaLocation
+  /** The event's own page, when its « Contenu » is filled. */
+  href?: string
 }
 
 /** A start location as a card shows it: the name, the pin, the parking note. */

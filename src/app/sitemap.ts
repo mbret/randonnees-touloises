@@ -3,6 +3,7 @@ import type { MetadataRoute } from 'next'
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { getEventPages } from '@/components/events/getEvents'
 import { sitemapEntries } from '@/seo/sitemap'
 import { getServerSideURL } from '@/utilities/getURL'
 
@@ -26,7 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     where: { _status: { equals: 'published' } },
   } as const
 
-  const [pages, posts] = await Promise.all([
+  const [events, pages, posts] = await Promise.all([
+    getEventPages(),
     payload.find({
       ...published,
       collection: 'pages',
@@ -40,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ])
 
   return sitemapEntries({
+    events,
     pages: pages.docs ?? [],
     posts: posts.docs ?? [],
     siteUrl: getServerSideURL(),

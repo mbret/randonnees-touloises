@@ -100,4 +100,37 @@ describe('revalidateEvent', () => {
 
     expect(revalidatePath).toHaveBeenCalledWith('/')
   })
+
+  describe('an event with a page of its own', () => {
+    const pageContent = {
+      root: { children: [{ children: [{ text: 'Venez', type: 'text' }], type: 'paragraph' }] },
+    }
+
+    const refreshesPages = () =>
+      expect(revalidatePath.mock.calls).toEqual([
+        ['/'],
+        ['/(frontend)/events/[slug]', 'page'],
+        ['/sitemap.xml'],
+      ])
+
+    it('refreshes its page and the sitemap when it is edited', () => {
+      change(event({ _status: 'published', pageContent }), event({ _status: 'published' }))
+      refreshesPages()
+    })
+
+    it('refreshes them when its content is cleared', () => {
+      change(event({ _status: 'published' }), event({ _status: 'published', pageContent }))
+      refreshesPages()
+    })
+
+    it('refreshes them when it is deleted', () => {
+      remove(event({ _status: 'published', pageContent }))
+      refreshesPages()
+    })
+
+    it('leaves them alone for an event that has none', () => {
+      change(event({ _status: 'published' }), event({ _status: 'published' }))
+      expect(revalidatePath.mock.calls).toEqual([['/']])
+    })
+  })
 })

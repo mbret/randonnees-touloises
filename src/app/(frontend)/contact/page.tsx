@@ -1,5 +1,6 @@
 import type { Metadata } from 'next/types'
 
+import { ClubMap } from '@/components/contacts/ClubMap'
 import { ContactForm } from '@/components/contacts/ContactForm'
 import { servedAt } from '@/seo/servedAt'
 import React from 'react'
@@ -18,15 +19,19 @@ export default function Page() {
         <div className="grid gap-12 md:grid-cols-2">
           <ContactForm />
 
-          <div className="prose dark:prose-invert">
-            <h2>Association Randonnées Touloises</h2>
-            <address className="not-italic">
-              Maison des Associations
-              <br />
-              2, cours Raymond Poincaré
-              <br />
-              54200 Toul
-            </address>
+          <div className="flex flex-col gap-6">
+            <div className="prose dark:prose-invert">
+              <h2>Association Randonnées Touloises</h2>
+              <address className="not-italic">
+                Maison des Associations
+                <br />
+                2, cours Raymond Poincaré
+                <br />
+                54200 Toul
+              </address>
+            </div>
+
+            <ClubMap />
           </div>
         </div>
       </div>

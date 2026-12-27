@@ -2,7 +2,7 @@ import React from 'react'
 
 import type { AgendaLocation } from './groupEvents'
 
-import { MapPinIcon } from 'lucide-react'
+import { MapPicture } from '@/components/map/MapPicture'
 import { cn } from '@/components/ui'
 import { mapMosaic } from '@/utilities/mapTiles'
 import { mapUrl } from '@/utilities/mapLink'
@@ -24,9 +24,9 @@ import { mapUrl } from '@/utilities/mapLink'
  * Four raster tiles and a pin: no map library, no key, no client-side
  * JavaScript, and nothing that runs on hydration. `mapTiles` works out which
  * four and where the point falls in them, the `/map-tiles` route fetches them
- * from OpenStreetMap so that the reader's browser never has to, and the square
- * here is `overflow-hidden` with the tiles shifted under it — see the note on
- * the layer below. That is the whole of the mechanism.
+ * from OpenStreetMap so that the reader's browser never has to, and `MapPicture`
+ * shifts them under the square here, which is `overflow-hidden`. That is the
+ * whole of the mechanism.
  *
  * It is a *second* way of saying what `StartLocation` already says, so the whole
  * square is `aria-hidden` and out of the tab order: a screen reader announces
@@ -92,74 +92,7 @@ export function StartLocationMap({ location }: { location: AgendaLocation }) {
       )}
       title="Fond de carte © OpenStreetMap"
     >
-      {/*
-       * Dimmed and desaturated in dark mode. The tiles are drawn for a white
-       * page — nothing else about them changes with the theme — and at full
-       * strength the square is the brightest thing on a dark card by some
-       * distance. Inverting them, the other common trick, turns the greens grey
-       * and the water pink; taking the brightness down leaves a map that still
-       * looks like one.
-       *
-       * The pin is a sibling rather than a child of this layer, so it keeps the
-       * club's orange at full strength in both themes.
-       *
-       * The mosaic's top-left corner is put at the centre of the square and then
-       * pulled back by where the pin falls inside it, which lands the pin in the
-       * middle. Inline styles because these are the coordinates of one place:
-       * they change with every card, which is exactly what a stylesheet cannot
-       * express.
-       */}
-      <div
-        className="absolute top-1/2 left-1/2 grid grid-cols-2 dark:brightness-75 dark:saturate-75"
-        style={{
-          height: mosaic.size,
-          transform: `translate(${-mosaic.left}px, ${-mosaic.top}px)`,
-          width: mosaic.size,
-        }}
-      >
-        {mosaic.tiles.map((tile) => (
-          /*
-           * A plain `img`, not `next/image`, which has nothing to do here.
-           *
-           * Its work is resizing, re-encoding and picking a candidate per
-           * viewport. A tile arrives 256 px square and is drawn 256 px square —
-           * the window over the mosaic is what makes the map small, not any
-           * scaling of these images — so there is one size, no `srcset` to
-           * choose from, and nothing to resize. What is left is a re-encode of a
-           * PNG that a tile server already cut for this purpose, at a
-           * per-transformation price, into a second cache in front of the CDN
-           * cache the `/map-tiles` route already gets. And `loading="lazy"`,
-           * which is the part that actually matters on a page holding a month of
-           * walks, is a plain attribute that needs no help.
-           */
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            alt=""
-            className="max-w-none"
-            decoding="async"
-            height={mosaic.tileSize}
-            key={tile.url}
-            loading="lazy"
-            src={tile.url}
-            style={{ height: mosaic.tileSize, width: mosaic.tileSize }}
-            width={mosaic.tileSize}
-          />
-        ))}
-      </div>
-
-      {/*
-       * The pin: the same one the name carries under the title, filled in the
-       * club's orange and outlined in white so it reads on a map's greens and
-       * greys rather than on the card. Drawn, not fetched — it is the one thing
-       * on the square that is not map.
-       *
-       * Its tip is the point. The translate lifts it by its own height, so the
-       * pin stands on the location instead of covering it.
-       */}
-      <MapPinIcon
-        className="fill-brand-orange absolute top-1/2 left-1/2 size-5 -translate-x-1/2 -translate-y-full stroke-white drop-shadow-[0_1px_1px_rgb(0_0_0/0.45)]"
-        strokeWidth={1.5}
-      />
+      <MapPicture mosaic={mosaic} />
 
       {/*
        * The map's own link, as a sheet over the tiles rather than a box round
