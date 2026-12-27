@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { GET } from '@/app/(frontend)/map-tiles/[zoom]/[x]/[y]/route'
+import { CLUB_MOSAIC } from '@/utilities/clubMap'
 import { TILE_ZOOM } from '@/utilities/mapTiles'
 
 /** What the route is handed by Next, from a path like `/map-tiles/13/4229/2824`. */
@@ -37,6 +38,16 @@ describe('the route that serves a map tile', () => {
     expect(init.headers['User-Agent']).toMatch(/randonnees-touloises/)
   })
 
+  it('fetches every tile the contact page asks for', async () => {
+    for (const { x, y, z } of CLUB_MOSAIC.tiles) {
+      const fetch = tileServer()
+      const response = await GET(request, params(String(z), String(x), String(y)))
+
+      expect(response.status).toBe(200)
+      expect(fetch.mock.calls[0][0]).toBe(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`)
+    }
+  })
+
   /*
    * The whole point of the route: what the reader's browser talks to is this
    * site, and the tile server only ever hears from the server — once per tile
@@ -58,6 +69,7 @@ describe('the route that serves a map tile', () => {
    */
   it.each([
     ['another zoom', String(TILE_ZOOM + 1), '4229', '2824'],
+    ['a place other than the club at its zoom', String(CLUB_MOSAIC.tiles[0].z), '4229', '2824'],
     ['a column outside the world', String(TILE_ZOOM), String(2 ** TILE_ZOOM), '2824'],
     ['a row outside the world', String(TILE_ZOOM), '4229', String(2 ** TILE_ZOOM)],
     ['a negative column', String(TILE_ZOOM), '-1', '2824'],
