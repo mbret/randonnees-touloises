@@ -334,6 +334,10 @@
    * composite it the same way, over the same ground.
    */
   --band: color-mix(in oklab, var(--muted) 40%, transparent);
+  /* The terrain under the home page's key figures, near range and far range.
+   * The far one is the paler, as distance makes it. */
+  --relief-near: oklch(0.865 0.02 68);
+  --relief-far: oklch(0.935 0.015 75);
   /* A hover wash, not a colour in its own right: roughly half the chroma it
    * carried, so hovering an outline button reads as "this responds" rather
    * than as a green button. */
@@ -442,6 +446,8 @@
    * ground, and `text-destructive text-sm` is a 14px field error. */
   --destructive: oklch(0.68 0.19 25);
   --border: oklch(0.33 0.014 50);
+  --relief-near: oklch(0.29 0.016 48);
+  --relief-far: oklch(0.225 0.014 46);
   --input: oklch(0.43 0.016 50);
   --ring: var(--brand-orange);
   --chart-1: var(--brand-green);
