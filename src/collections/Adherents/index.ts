@@ -374,8 +374,8 @@ export const Adherents: CollectionConfig<'adherents'> = {
                     update: adminOnlyFieldAccess,
                   },
                   admin: {
-                    description: 'Sept chiffres et une lettre, par exemple 0947011C.',
-                    placeholder: '0947011C',
+                    description: 'Sept chiffres et une lettre, par exemple 0123456A.',
+                    placeholder: '0123456A',
                     width: '50%',
                   },
                   hooks: {

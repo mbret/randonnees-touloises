@@ -10,14 +10,14 @@ const sheetRow = (overrides: Record<string, string> = {}): Record<string, string
   const row: Record<string, string> = {}
   for (const column of SHEET_COLUMNS) row[column] = ''
 
-  return { ...row, Licence: '0947011C', Nom: 'BRET', Prénom: 'Pascal', ...overrides }
+  return { ...row, Licence: '0123456A', Nom: 'BRET', Prénom: 'Pascal', ...overrides }
 }
 
 const stored = (overrides: Partial<ExistingAdherent> = {}): ExistingAdherent => ({
   firstName: 'Pascal',
   id: 1,
   lastName: 'BRET',
-  licence: '0947011C',
+  licence: '0123456A',
   ...overrides,
 })
 
@@ -50,7 +50,7 @@ describe('the plan fingerprint', () => {
   it('changes when a different adhérent appears', () => {
     const before = buildPlan({ existing: [stored()], rows, season: SEASON })
     const after = buildPlan({
-      existing: [stored(), stored({ id: 2, lastName: 'MARTIN', licence: '1866501R' })],
+      existing: [stored(), stored({ id: 2, lastName: 'MARTIN', licence: '1234567C' })],
       rows,
       season: SEASON,
     })

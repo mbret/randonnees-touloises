@@ -128,8 +128,8 @@ export const mapSheetRow = (row: Record<string, string>, line: number): MappedRo
    *   it would fail the collection's own validator and take the whole import
    *   down, which is what happened the first time this ran;
    *
-   *   an address whose accents were taken off — `agnès.…@outlook.fr` stored as
-   *   `agnes.…@outlook.fr`. Almost certainly right, but a correction rather than
+   *   an address whose accents were taken off — `hélène.…@example.org` stored as
+   *   `helene.…@example.org`. Almost certainly right, but a correction rather than
    *   a reading, so she is told which address was stored and can check it;
    *
    *   a certificate date that is not a date — two cells where text has bled

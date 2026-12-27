@@ -8,7 +8,7 @@ export type PublishableAdherent = Pick<
 >
 
 /**
- * A French number in pairs, « 06 15 10 59 93 », the way the club prints one:
+ * A French number in pairs, « 06 39 98 12 34 », the way the club prints one:
  * the fiche stores it with nothing between the digits. Anything else, an
  * international number among them, is printed as stored. `TeamSection` takes
  * the spaces out again for the link.

@@ -5,8 +5,8 @@ import { normalisePhone } from '@/collections/Adherents/phone'
 describe('the telephone field', () => {
   /** The same string the import writes, so a re-import does not see a change. */
   it('stores a typed number without its separators', () => {
-    expect(normalisePhone('06 15 10 59 93')).toBe('0615105993')
-    expect(normalisePhone('+33 6 15 10 59 93')).toBe('+33615105993')
+    expect(normalisePhone('06 39 98 12 34')).toBe('0639981234')
+    expect(normalisePhone('+33 6 39 98 12 34')).toBe('+33639981234')
   })
 
   it('stores a blank or the placeholder as nothing', () => {

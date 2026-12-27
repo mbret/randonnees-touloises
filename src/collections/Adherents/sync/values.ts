@@ -58,7 +58,7 @@ export const EMAIL_PATTERN =
   /^(?!.*\.\.)[\w!#$%&'*+/=?^`{|}~-](?:[\w!#$%&'*+/=?^`{|}~.-]*[\w!#$%&'*+/=?^`{|}~-])?@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i
 
 /**
- * `agnès.mirault@outlook.fr` → `agnes.mirault@outlook.fr`: accents off the part
+ * `hélène.durand@example.org` → `helene.durand@example.org`: accents off the part
  * before the last `@`, the domain left exactly as written. Letters with no
  * unaccented form (`œ`, `ß`) stay, and the address then fails to validate.
  */
@@ -85,8 +85,8 @@ export const withoutMailboxAccents = (value: string): string => {
  * Anything that does not validate is left for `mapSheetRow` to report, rather
  * than repaired into something nobody meant.
  *
- * Accents before the `@` are taken off first: `agnès.…@outlook.fr` becomes
- * `agnes.…@outlook.fr`. An accented mailbox is legal only under an extension
+ * Accents before the `@` are taken off first: `hélène.…@example.org` becomes
+ * `helene.…@example.org`. An accented mailbox is legal only under an extension
  * (SMTPUTF8) that the providers the club's members use do not offer, and that
  * Payload's validator does not accept — so as typed it is a typo, and the
  * unaccented address is the one she almost certainly has. `mapSheetRow` reports
@@ -114,8 +114,8 @@ const PHONE_SEPARATORS = /[\s  .•·()[\]/\\_-]/g
 /**
  * A telephone number with its separators taken out, and nothing else done to it.
  *
- * A string rather than digits, because `+33 6 15 10 59 93` is the same number as
- * `06 15 10 59 93` and only one of them survives being reduced to digits — the
+ * A string rather than digits, because `+33 6 39 98 12 34` is the same number as
+ * `06 39 98 12 34` and only one of them survives being reduced to digits — the
  * leading `+` carries meaning a numeric column cannot.
  *
  * `00 00 00 00 00`, which seventeen rows of the export carry, is not a number:

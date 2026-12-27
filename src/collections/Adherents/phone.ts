@@ -6,7 +6,7 @@ import { sheetPhone } from './sync/values'
  * entered it — the import, the secretary in the admin, or the member in their
  * espace adhérent.
  *
- * Without this, a number typed `06 15 10 59 93` never equals the `0615105993`
+ * Without this, a number typed `06 39 98 12 34` never equals the `0639981234`
  * the sheet gives, and every re-import lists it as a change.
  *
  * A blank, or the `00 00 00 00 00` placeholder, is stored as `null`.

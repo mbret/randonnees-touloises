@@ -574,7 +574,7 @@ export interface Adherent {
     email?: boolean | null;
   };
   /**
-   * Sept chiffres et une lettre, par exemple 0947011C.
+   * Sept chiffres et une lettre, par exemple 0123456A.
    */
   licence?: string | null;
   /**
