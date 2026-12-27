@@ -45,7 +45,7 @@ const PUBLIC_ASSET_CACHE_CONTROL = 'public, max-age=3600, stale-while-revalidate
 const PUBLIC_ASSETS = ['/favicon.ico', '/favicon.svg', '/og-image.jpg']
 
 /**
- * Only headers no route handler sets for itself belong here.
+ * Only headers no route handler sets to another value belong here.
  *
  * A `Cache-Control` set from this config is overwritten by the one a route
  * handler puts on its own `Response`, which is why the rule that used to keep
@@ -56,6 +56,15 @@ const PUBLIC_ASSETS = ['/favicon.ico', '/favicon.svg', '/og-image.jpg']
  * files in `public/` are served by Next rather than by a handler.
  */
 const headers = async () => [
+  {
+    headers: [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      // The admin's live preview frames the site from the same origin.
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    ],
+    source: '/:path*',
+  },
   {
     has: [{ type: 'host', value: DEPLOYMENT_HOSTS }],
     headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
