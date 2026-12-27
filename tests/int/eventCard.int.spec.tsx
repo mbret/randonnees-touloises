@@ -92,3 +92,24 @@ describe('the members-only tag', () => {
     expect(card()).not.toContain('Réservé')
   })
 })
+
+describe('the link to an event’s page', () => {
+  const links = (event: Partial<AgendaEvent>) => {
+    const html = renderToStaticMarkup(<EventCard date="2027-01-04" {...event} />)
+
+    return [...html.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g)].map(([, href, text]) => [
+      href,
+      text.replace(/<[^>]+>/g, ''),
+    ])
+  }
+
+  it('says where it goes, naming the event for a screen reader', () => {
+    expect(links({ href: '/events/42-galette-des-rois', title: 'Galette des Rois' })).toEqual([
+      ['/events/42-galette-des-rois', 'Voir les détails : Galette des Rois'],
+    ])
+  })
+
+  it('is not on an event with no page', () => {
+    expect(links({ title: 'Grande' })).toEqual([])
+  })
+})

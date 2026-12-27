@@ -3,10 +3,9 @@ import React from 'react'
 
 import type { AgendaEvent } from './groupEvents'
 
-import { ChevronRightIcon } from 'lucide-react'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
-import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { cn } from '@/components/ui'
 import { Animateurs } from './Animateurs'
 import { MembersOnlyPill } from './MembersOnlyPill'
@@ -21,11 +20,11 @@ import { StartLocationMap } from './StartLocationMap'
  *
  * Most cards have no fill of their own: they are text an editor typed, with
  * nowhere to go. An event with a page of its own is a link, so it takes the
- * surface, the hover and the chevron of the programme cards, which are links
- * too — see `ProgramCard` for why each looks as it does. The fill is what tells
- * the two apart before the cursor does.
+ * surface and the hover of the programme cards, which are links too — see
+ * `ProgramCard` for why each looks as it does. It says so in words rather than
+ * with their chevron: only some cards of the agenda lead anywhere.
  *
- * The link is the title's, stretched over the card, rather than one wrapped
+ * That line is the link, stretched over the card, rather than one wrapped
  * around it: the card already holds links, to the map and in the details, and
  * an `<a>` cannot hold another. Those sit above the stretched one.
  *
@@ -121,16 +120,7 @@ export function EventCard({
          * that need it, and makes true what the note below already claimed. */}
         {title && (
           <ItemTitle className="flex-wrap text-base">
-            {href ? (
-              <Link
-                className="after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
-                href={href}
-              >
-                {title}
-              </Link>
-            ) : (
-              title
-            )}
+            {title}
             {/* The category's figures, set as data next to a name — the same
              * treatment the times get. `ItemTitle` is already a flex row, so
              * the pair wraps as a unit on a narrow card. */}
@@ -169,7 +159,7 @@ export function EventCard({
           </ItemTitle>
         )}
         {startLocation && (
-          <StartLocation className="mt-0.5 [&_a]:relative" location={startLocation} />
+          <StartLocation className="mt-0.5 [&_a]:relative [&_a]:z-10" location={startLocation} />
         )}
         {!!animateurs?.length && (
           <Animateurs className="text-muted-foreground text-sm" names={animateurs} />
@@ -179,7 +169,7 @@ export function EventCard({
           <RichText
             className={cn(
               'text-muted-foreground space-y-1 text-sm',
-              '[&_a]:relative [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-primary',
+              '[&_a]:relative [&_a]:z-10 [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-primary',
               '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5',
               '[&_:is(h1,h2,h3,h4)]:text-foreground [&_:is(h1,h2,h3,h4)]:font-semibold',
             )}
@@ -188,21 +178,21 @@ export function EventCard({
             enableProse={false}
           />
         )}
+        {href && (
+          <Link
+            className="text-foreground mt-1 w-fit text-sm font-medium underline underline-offset-4 after:absolute after:inset-0 after:rounded-md focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+            href={href}
+          >
+            Voir les détails
+            {title && <span className="sr-only"> : {title}</span>}
+          </Link>
+        )}
       </ItemContent>
       {/* Last in the source and last in the row: the map is the one block on
           the card that a reader can also do without, and on a phone it is not
           drawn at all. Putting it here means the order the card is read in and
           the order it is laid out in are the same one. */}
       {startLocation && <StartLocationMap location={startLocation} />}
-      {href && (
-        <ItemActions>
-          <ChevronRightIcon
-            aria-hidden="true"
-            className="text-muted-foreground size-3.5 transition-[color,translate] group-hover/item:text-foreground motion-safe:group-hover/item:translate-x-0.5"
-            strokeWidth={1.5}
-          />
-        </ItemActions>
-      )}
     </Item>
   )
 }
