@@ -33,7 +33,7 @@ Click the 'Deploy' button to spin up this template directly into Vercel hosting.
 
 Set up the following services and secrets and then once the app has been built and deployed you will be able to visit your site at the generated URL.
 
-From this point on you can access your admin panel at `/admin` of your app URL, create an admin user and then click the 'Seed the database' button in the dashboard to add content into your app.
+From this point on you can access your admin panel at `/admin` of your app URL, and create an admin user.
 
 ### Services
 
@@ -330,11 +330,6 @@ Local runs keep uploads on disk in `public/media/` rather than in the R2 bucket,
 so the importers write both the rows and the files. To bring down the media of a
 database restored from production instead, use
 `DIRECTION=down pnpm payload run scripts/sync-media-r2.ts`.
-
-> NOTICE: `src/endpoints/seed` and the 'seed database' link are the unmodified
-> Payload template seed — English demo content, and destructive: it clears
-> pages, posts, media, forms and the header and footer globals first. Use
-> `pnpm seed:local`.
 
 ## Questions
 
