@@ -1442,11 +1442,6 @@ export interface Event {
    * Le nom de l’événement quand la catégorie ne suffit pas : « Assemblée générale », « Journée interclubs santé ».
    */
   title?: string | null;
-  date: string;
-  /**
-   * Choisissez la catégorie, ou créez-la si le club en propose une nouvelle.
-   */
-  outingCategory?: (number | null) | OutingCategory;
   startTime?: string | null;
   endTime?: string | null;
   distance?: number | null;
@@ -1456,11 +1451,7 @@ export interface Event {
    */
   membersOnly?: boolean | null;
   /**
-   * Cherchez un lieu déjà utilisé, ou créez-le s’il est nouveau.
-   */
-  startLocation?: (number | null) | Location;
-  /**
-   * Tout ce qu’il faut savoir, présenté comme vous le souhaitez.
+   * Le texte affiché sur la carte, dans l’agenda.
    */
   content?: {
     root: {
@@ -1477,6 +1468,34 @@ export interface Event {
     };
     [k: string]: unknown;
   } | null;
+  heroImage?: (number | null) | Media;
+  /**
+   * Pour ajouter un lien vers une page ou un document (PDF…), sélectionnez le texte puis cliquez sur l’icône de lien.
+   */
+  pageContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  date: string;
+  /**
+   * Choisissez la catégorie, ou créez-la si le club en propose une nouvelle.
+   */
+  outingCategory?: (number | null) | OutingCategory;
+  /**
+   * Cherchez un lieu déjà utilisé, ou créez-le s’il est nouveau.
+   */
+  startLocation?: (number | null) | Location;
   categories?: (number | Category)[] | null;
   updatedAt: string;
   createdAt: string;
@@ -2219,15 +2238,17 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface EventsSelect<T extends boolean = true> {
   title?: T;
-  date?: T;
-  outingCategory?: T;
   startTime?: T;
   endTime?: T;
   distance?: T;
   elevationGain?: T;
   membersOnly?: T;
-  startLocation?: T;
   content?: T;
+  heroImage?: T;
+  pageContent?: T;
+  date?: T;
+  outingCategory?: T;
+  startLocation?: T;
   categories?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -130,7 +130,10 @@ describe('the category’s figures on the card', () => {
 
   /** The same reading `outingName` gives a cleared intitulé: '' is no title. */
   it('treats a cleared intitulé as no intitulé at all', async () => {
-    database([event({ outingCategory: 3, title: '' })], [{ id: 3, title: 'Grande', summary: '11 à 15 km' }])
+    database(
+      [event({ outingCategory: 3, title: '' })],
+      [{ id: 3, title: 'Grande', summary: '11 à 15 km' }],
+    )
 
     expect(await getAgendaEvents()).toMatchObject([{ title: 'Grande', summary: '11 à 15 km' }])
   })
@@ -145,5 +148,23 @@ describe('the category’s figures on the card', () => {
 
     expect(agendaEvent.title).toBe('Journée interclubs santé')
     expect(agendaEvent.summary).toBeUndefined()
+  })
+})
+
+describe('whether a card links to a page', () => {
+  const pageContent = {
+    root: { children: [{ children: [{ text: 'Venez', type: 'text' }], type: 'paragraph' }] },
+  }
+
+  it('links an event whose content is filled, under the name on its card', async () => {
+    database([event({ id: 42, outingCategory: 3, pageContent })], [{ id: 3, title: 'Grande' }])
+
+    expect(await getAgendaEvents()).toMatchObject([{ href: '/events/42-grande' }])
+  })
+
+  it('leaves the others without a link', async () => {
+    database([event({ id: 42, title: 'Galette des Rois' })])
+
+    expect((await getAgendaEvents())[0]).not.toHaveProperty('href')
   })
 })

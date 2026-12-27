@@ -29,6 +29,7 @@ import * as migration_20261017_120405_remove_content_password from './20261017_1
 import * as migration_20261203_125541_link_to_media from './20261203_125541_link_to_media';
 import * as migration_20261227_103112_event_distance_and_elevation from './20261227_103112_event_distance_and_elevation';
 import * as migration_20261227_103402_event_members_only from './20261227_103402_event_members_only';
+import * as migration_20261227_103713_event_page_content from './20261227_103713_event_page_content';
 
 export const migrations = [
   {
@@ -184,6 +185,11 @@ export const migrations = [
   {
     up: migration_20261227_103402_event_members_only.up,
     down: migration_20261227_103402_event_members_only.down,
-    name: '20261227_103402_event_members_only'
+    name: '20261227_103402_event_members_only',
+  },
+  {
+    up: migration_20261227_103713_event_page_content.up,
+    down: migration_20261227_103713_event_page_content.down,
+    name: '20261227_103713_event_page_content'
   },
 ];

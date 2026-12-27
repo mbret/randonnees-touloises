@@ -2,13 +2,16 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 
 import { revalidatePath } from 'next/cache'
 
+import { SITEMAP_PATH } from '@/seo/sitemap'
+import { EVENT_PAGES } from '@/utilities/eventPath'
+
 import type { OutingCategory } from '@/payload-types'
 
 /**
  * A category has no page of its own; it surfaces through the events that point
- * at it, and those only appear in the agenda on the home page. So renaming one,
- * or picking its logo, has the same reach as an edit to the event itself, and
- * refreshes the same one path.
+ * at it, in the agenda on the home page and on the events' own pages, whose
+ * name and address it can supply. So renaming one refreshes both, and the
+ * sitemap that lists those addresses.
  *
  * More pressing here than on its sibling collections, which is why it arrives
  * with the field that draws them: the agenda prints the category's name and its
@@ -25,6 +28,8 @@ const revalidateAgenda = (log: (message: string) => void) => {
   log('Revalidating the agenda')
 
   revalidatePath('/')
+  revalidatePath(EVENT_PAGES, 'page')
+  revalidatePath(SITEMAP_PATH)
 }
 
 export const revalidateOutingCategory: CollectionAfterChangeHook<OutingCategory> = ({

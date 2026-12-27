@@ -14,6 +14,7 @@ describe('robots.txt', () => {
 
   it('disallows nothing the sitemap advertises', () => {
     const entries = sitemapEntries({
+      events: [],
       pages: [{ slug: 'histoire' }, { slug: 'search' }],
       posts: [{ slug: 'assemblee-generale' }],
       siteUrl: SITE,
