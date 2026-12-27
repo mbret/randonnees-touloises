@@ -3040,6 +3040,49 @@ export interface General {
    * La grande photo tout en haut de la page d’accueil. Une image large et en haute définition (au moins 2000 px de large) : elle occupe toute la largeur de l’écran. Le texte se pose sur le bas de la photo, alors évitez d’y placer un sujet important. Sans image, la page d’accueil affiche un cadre « à définir » à la place de la photo.
    */
   homeHeroImage?: (number | null) | Media;
+  heroTitle: string;
+  heroTagline: string;
+  /**
+   * Les mots de la phrase d’accroche à afficher en orange. Laissez vide pour n’en mettre aucun en couleur.
+   */
+  heroHighlight?: string | null;
+  /**
+   * Ce texte n’apparaît pas sur téléphone, faute de place.
+   */
+  heroIntro: string;
+  heroAgendaButton: string;
+  heroProgramsButton: string;
+  figures: {
+    members: {
+      value: string;
+      label: string;
+      shortLabel: string;
+    };
+    leaders: {
+      value: string;
+      label: string;
+      shortLabel: string;
+    };
+    /**
+     * Ajoutée d’elle-même après les deux libellés ci-dessous : « Randonnées en 2025 ».
+     */
+    year: string;
+    outings: {
+      value: string;
+      label: string;
+      shortLabel: string;
+    };
+    kilometres: {
+      value: string;
+      label: string;
+      shortLabel: string;
+    };
+  };
+  agendaTitle: string;
+  agendaIntro: string;
+  programsTitle: string;
+  programsIntro: string;
+  programsButton: string;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3119,6 +3162,50 @@ export interface FooterSelect<T extends boolean = true> {
  */
 export interface GeneralSelect<T extends boolean = true> {
   homeHeroImage?: T;
+  heroTitle?: T;
+  heroTagline?: T;
+  heroHighlight?: T;
+  heroIntro?: T;
+  heroAgendaButton?: T;
+  heroProgramsButton?: T;
+  figures?:
+    | T
+    | {
+        members?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              shortLabel?: T;
+            };
+        leaders?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              shortLabel?: T;
+            };
+        year?: T;
+        outings?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              shortLabel?: T;
+            };
+        kilometres?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              shortLabel?: T;
+            };
+      };
+  agendaTitle?: T;
+  agendaIntro?: T;
+  programsTitle?: T;
+  programsIntro?: T;
+  programsButton?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

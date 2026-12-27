@@ -10,19 +10,22 @@ import type { Metadata } from 'next/types'
  * revalidates it.
  *
  * This page is the only reader left. The home page's hero used to share the
- * import and now takes its photograph from « Réglages généraux », so what the
- * club changes there does not touch this one.
+ * import and now takes its photograph from « Page d’accueil » in the admin, so
+ * the photograph the club changes there does not touch this one.
  */
 import aboutHero from '@/assets/about-hero.webp'
 import { Figure } from '@/components/common/Figure'
 import { Card, CardContent } from '@/components/ui/card'
-import { ABOUT_FIGURES } from '@/data/keyFigures'
 import { servedAt } from '@/seo/servedAt'
+import { getKeyFigures } from '@/utilities/getKeyFigures'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
-export default function Page() {
+export default async function Page() {
+  const { members, leaders, kilometres, year } = await getKeyFigures()
+  const cards = [{ value: '1987', label: 'Année de création' }, members, leaders, kilometres]
+
   return (
     <div className="page-shell">
       <div className="container">
@@ -44,8 +47,8 @@ export default function Page() {
         </div>
 
         <div className="grid grid-cols-2 gap-4 mb-12 lg:grid-cols-4">
-          {ABOUT_FIGURES.map(({ label, value }) => (
-            <Card key={label}>
+          {cards.map(({ label, value }, index) => (
+            <Card key={index}>
               <CardContent className="text-center">
                 <p className="text-3xl">
                   <Figure>{value}</Figure>
@@ -69,14 +72,14 @@ export default function Page() {
             accessible à tous et bénéfique pour le bien-être.
           </p>
           <p>
-            Aujourd’hui, Randonnées Touloises compte 260 adhérents, ce qui en fait le premier club
-            de Meurthe-et-Moselle en nombre de licenciés à la FFRP. L’année 2025 illustre
-            parfaitement cette vitalité, avec pas moins de 59 000 kilomètres parcourus par les
-            randonneurs.
+            Aujourd’hui, Randonnées Touloises compte {members.value} adhérents, ce qui en fait le
+            premier club de Meurthe-et-Moselle en nombre de licenciés à la FFRP. L’année {year}{' '}
+            illustre parfaitement cette vitalité, avec pas moins de {kilometres.value} kilomètres
+            parcourus par les randonneurs.
           </p>
           <p>
-            Encadrés par 20 animateurs et animatrices diplômés, les membres bénéficient d’un
-            accompagnement de qualité pour découvrir les sentiers en toute sécurité, dans une
+            Encadrés par {leaders.value} animateurs et animatrices diplômés, les membres bénéficient
+            d’un accompagnement de qualité pour découvrir les sentiers en toute sécurité, dans une
             ambiance conviviale et chaleureuse.
           </p>
           <p>
@@ -100,9 +103,12 @@ export default function Page() {
   )
 }
 
-export const metadata: Metadata = {
-  description:
-    'Créée en 1987, Randonnées Touloises est le premier club de Meurthe-et-Moselle en nombre de licenciés à la FFRandonnée : 260 adhérents, 20 animateurs diplômés, label Santé.',
-  ...servedAt('/about'),
-  title: 'À propos de nous',
+export async function generateMetadata(): Promise<Metadata> {
+  const { members, leaders } = await getKeyFigures()
+
+  return {
+    description: `Créée en 1987, Randonnées Touloises est le premier club de Meurthe-et-Moselle en nombre de licenciés à la FFRandonnée : ${members.value} adhérents, ${leaders.value} animateurs diplômés, label Santé.`,
+    ...servedAt('/about'),
+    title: 'À propos de nous',
+  }
 }

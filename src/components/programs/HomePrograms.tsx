@@ -3,6 +3,7 @@ import React from 'react'
 
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/components/ui'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import { getPrograms } from './getPrograms'
 import { ProgramList } from './ProgramList'
 
@@ -16,7 +17,10 @@ const PREVIEW = 4
  * outings you sign up for, and each of these has a page of its own.
  */
 export async function HomePrograms() {
-  const entries = await getPrograms({ limit: PREVIEW + 1 })
+  const [{ programsTitle, programsIntro, programsButton }, entries] = await Promise.all([
+    getCachedGlobal('general', 1)(),
+    getPrograms({ limit: PREVIEW + 1 }),
+  ])
   const shown = entries.slice(0, PREVIEW)
 
   return (
@@ -30,10 +34,8 @@ export async function HomePrograms() {
     <section className="band scroll-mt-24 py-16 md:py-24" id="programs">
       <div className="container">
         <div className="text-center">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Programme hebdomadaire</h2>
-          <p className="text-muted-foreground mt-4 text-sm leading-relaxed">
-            Les sorties à la journée, les week-ends et les séjours ouverts aux inscriptions.
-          </p>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{programsTitle}</h2>
+          <p className="text-muted-foreground mt-4 text-sm leading-relaxed">{programsIntro}</p>
         </div>
 
         <div className="mt-12">
@@ -70,7 +72,7 @@ export async function HomePrograms() {
                 )}
                 href="/programs"
               >
-                Voir tout le programme
+                {programsButton}
               </Link>
             </div>
           )}
