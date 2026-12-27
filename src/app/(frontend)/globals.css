@@ -334,6 +334,9 @@
    * composite it the same way, over the same ground.
    */
   --band: color-mix(in oklab, var(--muted) 40%, transparent);
+  /* The far range of the terrain at the foot of the hero. A wash of the club's
+   * brown rather than a solid, so the photograph carries on behind it. */
+  --relief-far: oklch(0.8 0.045 65 / 50%);
   /* A hover wash, not a colour in its own right: roughly half the chroma it
    * carried, so hovering an outline button reads as "this responds" rather
    * than as a green button. */

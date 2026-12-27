@@ -24,9 +24,9 @@ import { Media } from '@/components/Media'
  * and no two adjacent segments differ by more than 0.35.
  *
  * This is the `sm`-and-up ramp; `SCRIM_PHONE` below is the one a phone gets.
- * It reaches nothing at 520px, which is about where the flat blanket did.
+ * It reaches nothing at 560px, so the top edge of a 512px hero is dimmed by 15%.
  *
- * Its thin end is the kicker: at `lg` the text block reaches 363px, out where
+ * Its thin end is the kicker: at `lg` the text block reaches 403px, out where
  * the ramp has fallen to 62%, and cream there measures 5.3:1 — a pass at AA and
  * not at AAA. Holding the ramp higher for the wide hero is the fix, and wants
  * measuring on the photograph that replaces this one.
@@ -52,14 +52,14 @@ import { Media } from '@/components/Media'
 const SCRIM = [
   'linear-gradient(to top,',
   'oklch(0.2 0 0 / 88%) 0,',
-  'oklch(0.2 0 0 / 84%) 225px,',
-  'oklch(0.2 0 0 / 70%) 335px,',
-  'oklch(0.2 0 0 / 60%) 367px,',
-  'oklch(0.2 0 0 / 46%) 400px,',
-  'oklch(0.2 0 0 / 32%) 433px,',
-  'oklch(0.2 0 0 / 19%) 463px,',
-  'oklch(0.2 0 0 / 8%) 490px,',
-  'oklch(0.2 0 0 / 0%) 520px)',
+  'oklch(0.2 0 0 / 84%) 265px,',
+  'oklch(0.2 0 0 / 70%) 375px,',
+  'oklch(0.2 0 0 / 60%) 407px,',
+  'oklch(0.2 0 0 / 46%) 440px,',
+  'oklch(0.2 0 0 / 32%) 473px,',
+  'oklch(0.2 0 0 / 19%) 503px,',
+  'oklch(0.2 0 0 / 8%) 530px,',
+  'oklch(0.2 0 0 / 0%) 560px)',
 ].join(' ')
 
 /**
@@ -90,14 +90,14 @@ const SCRIM = [
 const SCRIM_PHONE = [
   'linear-gradient(to top,',
   'oklch(0.2 0 0 / 76%) 0,',
-  'oklch(0.2 0 0 / 74%) 150px,',
-  'oklch(0.2 0 0 / 70%) 230px,',
-  'oklch(0.2 0 0 / 64%) 285px,',
-  'oklch(0.2 0 0 / 54%) 335px,',
-  'oklch(0.2 0 0 / 41%) 380px,',
-  'oklch(0.2 0 0 / 27%) 420px,',
-  'oklch(0.2 0 0 / 13%) 455px,',
-  'oklch(0.2 0 0 / 0%) 490px)',
+  'oklch(0.2 0 0 / 74%) 174px,',
+  'oklch(0.2 0 0 / 70%) 254px,',
+  'oklch(0.2 0 0 / 64%) 309px,',
+  'oklch(0.2 0 0 / 54%) 359px,',
+  'oklch(0.2 0 0 / 41%) 404px,',
+  'oklch(0.2 0 0 / 27%) 444px,',
+  'oklch(0.2 0 0 / 13%) 479px,',
+  'oklch(0.2 0 0 / 0%) 514px)',
 ].join(' ')
 
 /**
@@ -242,7 +242,12 @@ export async function HomeHero() {
         <div className="absolute inset-0 hidden sm:block" style={{ backgroundImage: SCRIM }} />
       </div>
 
-      <div className="container py-10 md:py-14">
+      {/* The foot is the top's padding plus the highest summit of `Relief`,
+          which rises 24px into the photograph on a phone and 40 from `md`. The
+          buttons keep the same air above the mountains as above a straight
+          edge. The scrims' stops are measured from that edge, so a change here
+          moves them too. */}
+      <div className="container pt-10 pb-16 md:pt-14 md:pb-24">
         {/* One heading and one paragraph that swap costumes at `sm`: on a
             phone the name is the title at 36px with the sentence under it at
             18px, and from `sm` the name is a kicker over the sentence.

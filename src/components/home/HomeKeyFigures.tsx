@@ -3,6 +3,8 @@ import React from 'react'
 import { Figure } from '@/components/common/Figure'
 import { getKeyFigures } from '@/utilities/getKeyFigures'
 
+import { Relief } from './Relief'
+
 /**
  * The club stated in four numbers, directly under the hero.
  *
@@ -12,7 +14,7 @@ import { getKeyFigures } from '@/utilities/getKeyFigures'
  * accessibility tree.
  *
  * From `sm` up it is a band: four cells divided by rules that run its full
- * height, from the hero's edge down to the bottom rule. Its padding steps with
+ * height, from the terrain's crest down to the bottom rule. Its padding steps with
  * the figures rather than staying put: below `lg` the number drops to `text-3xl`
  * and a cell built for the larger one is then mostly air, which reads as a gap
  * in the page rather than as a smaller band. The figures are one
@@ -29,7 +31,16 @@ export async function HomeKeyFigures() {
   const { members, leaders, outings, kilometres, year } = await getKeyFigures()
 
   return (
-    <section aria-label="Le club en chiffres" className="border-border border-b">
+    <section aria-label="Le club en chiffres" className="border-border relative border-b">
+      <Relief>
+        <div className="divide-border container hidden h-full grid-cols-4 divide-x sm:grid">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+      </Relief>
+
       <p className="text-muted-foreground container py-3.5 text-sm leading-relaxed sm:hidden">
         <Figure>{members.value}</Figure> {members.shortLabel}{' '}
         <span aria-hidden className="text-border mx-1">
