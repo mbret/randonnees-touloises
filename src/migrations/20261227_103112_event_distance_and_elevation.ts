@@ -60,29 +60,29 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     WHERE figures."id" = v."id";`)
 }
 
-/**
- * Puts the line back under the first one before dropping the columns, on the
- * events that have both figures and some details to put it in.
- */
+const EMPTY_CONTENT = JSON.stringify({
+  root: { type: 'root', format: '', indent: 0, version: 1, direction: null, children: [] },
+})
+
+/** Puts the line back under the first one before dropping the columns. */
 export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
     UPDATE "events"
-    SET "content" = jsonb_insert("content", '{root,children,1}', jsonb_build_object(
+    SET "content" = jsonb_insert(coalesce("content", ${EMPTY_CONTENT}::jsonb), '{root,children,1}', jsonb_build_object(
       'type', 'paragraph', 'format', '', 'indent', 0, 'version', 1, 'direction', null,
       'textStyle', '', 'textFormat', 1, 'children', jsonb_build_array(jsonb_build_object(
         'type', 'text', 'mode', 'normal', 'style', '', 'detail', 0, 'format', 1, 'version', 1,
-        'text', replace(round("distance", 1)::text, '.', ',') || ' Km - ' || "elevation_gain" || ' D+'))))
-    WHERE "distance" IS NOT NULL AND "elevation_gain" IS NOT NULL AND "content" IS NOT NULL;`)
+        'text', concat_ws(' - ', replace(round("distance", 1)::text, '.', ',') || ' Km', "elevation_gain" || ' D+')))))
+    WHERE "distance" IS NOT NULL OR "elevation_gain" IS NOT NULL;`)
 
   await db.execute(sql`
     UPDATE "_events_v"
-    SET "version_content" = jsonb_insert("version_content", '{root,children,1}', jsonb_build_object(
+    SET "version_content" = jsonb_insert(coalesce("version_content", ${EMPTY_CONTENT}::jsonb), '{root,children,1}', jsonb_build_object(
       'type', 'paragraph', 'format', '', 'indent', 0, 'version', 1, 'direction', null,
       'textStyle', '', 'textFormat', 1, 'children', jsonb_build_array(jsonb_build_object(
         'type', 'text', 'mode', 'normal', 'style', '', 'detail', 0, 'format', 1, 'version', 1,
-        'text', replace(round("version_distance", 1)::text, '.', ',') || ' Km - ' || "version_elevation_gain" || ' D+'))))
-    WHERE "version_distance" IS NOT NULL AND "version_elevation_gain" IS NOT NULL
-      AND "version_content" IS NOT NULL;`)
+        'text', concat_ws(' - ', replace(round("version_distance", 1)::text, '.', ',') || ' Km', "version_elevation_gain" || ' D+')))))
+    WHERE "version_distance" IS NOT NULL OR "version_elevation_gain" IS NOT NULL;`)
 
   await db.execute(sql`
     ALTER TABLE "events" DROP COLUMN "distance";

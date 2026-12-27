@@ -18,7 +18,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
     WITH blocks AS (
       SELECT d."id", block.node, block.position,
-        block.node #>> '{children,0,text}' ~* ${NOTICE} AS is_notice,
+        block.node ->> 'type' = 'paragraph'
+          AND jsonb_array_length(block.node -> 'children') = 1
+          AND block.node #>> '{children,0,text}' ~* ${NOTICE} AS is_notice,
         jsonb_array_length(block.node -> 'children') = 0 AS is_blank
       FROM "events" d,
         jsonb_array_elements(d."content" #> '{root,children}') WITH ORDINALITY AS block(node, position)
@@ -50,7 +52,9 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
     WITH blocks AS (
       SELECT d."id", block.node, block.position,
-        block.node #>> '{children,0,text}' ~* ${NOTICE} AS is_notice,
+        block.node ->> 'type' = 'paragraph'
+          AND jsonb_array_length(block.node -> 'children') = 1
+          AND block.node #>> '{children,0,text}' ~* ${NOTICE} AS is_notice,
         jsonb_array_length(block.node -> 'children') = 0 AS is_blank
       FROM "_events_v" d,
         jsonb_array_elements(d."version_content" #> '{root,children}') WITH ORDINALITY AS block(node, position)
@@ -80,25 +84,29 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     WHERE cleaned."id" = d."id";`)
 }
 
+const EMPTY_CONTENT = JSON.stringify({
+  root: { type: 'root', format: '', indent: 0, version: 1, direction: null, children: [] },
+})
+
 /** Puts the line back under the first one; its original position is not kept. */
 export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
     UPDATE "events"
-    SET "content" = jsonb_insert("content", '{root,children,1}', jsonb_build_object(
+    SET "content" = jsonb_insert(coalesce("content", ${EMPTY_CONTENT}::jsonb), '{root,children,1}', jsonb_build_object(
       'type', 'paragraph', 'format', '', 'indent', 0, 'version', 1, 'direction', null,
       'textStyle', '', 'textFormat', 1, 'children', jsonb_build_array(jsonb_build_object(
         'type', 'text', 'mode', 'normal', 'style', '', 'detail', 0, 'format', 1, 'version', 1,
         'text', '-- RESERVE AUX ADHERENT(E)S --'))))
-    WHERE "members_only" AND "content" IS NOT NULL;`)
+    WHERE "members_only";`)
 
   await db.execute(sql`
     UPDATE "_events_v"
-    SET "version_content" = jsonb_insert("version_content", '{root,children,1}', jsonb_build_object(
+    SET "version_content" = jsonb_insert(coalesce("version_content", ${EMPTY_CONTENT}::jsonb), '{root,children,1}', jsonb_build_object(
       'type', 'paragraph', 'format', '', 'indent', 0, 'version', 1, 'direction', null,
       'textStyle', '', 'textFormat', 1, 'children', jsonb_build_array(jsonb_build_object(
         'type', 'text', 'mode', 'normal', 'style', '', 'detail', 0, 'format', 1, 'version', 1,
         'text', '-- RESERVE AUX ADHERENT(E)S --'))))
-    WHERE "version_members_only" AND "version_content" IS NOT NULL;`)
+    WHERE "version_members_only";`)
 
   await db.execute(sql`
     ALTER TABLE "events" DROP COLUMN "members_only";
