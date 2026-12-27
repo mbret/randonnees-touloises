@@ -162,6 +162,40 @@ describe('an edited fiche', () => {
   })
 })
 
+describe('the agenda and the events’ own pages', () => {
+  const EVENTS = [['/'], ['/(frontend)/events/[slug]', 'page']]
+  const eventPages = () =>
+    revalidatePath.mock.calls.filter(([path]) => path === '/' || path.includes('/events/'))
+
+  /** A second « Daniel » turns the first into « Daniel D. », so any animateur counts. */
+  it('are refreshed when who is an animateur, or their name, changes', async () => {
+    await change(fiche({ isAnimateur: true }), fiche())
+    expect(eventPages()).toEqual(EVENTS)
+
+    revalidatePath.mockClear()
+    await change(
+      fiche({ firstName: 'Gérald', isAnimateur: true }),
+      fiche({ firstName: 'Gerald', isAnimateur: true }),
+    )
+    expect(eventPages()).toEqual(EVENTS)
+
+    revalidatePath.mockClear()
+    await change(fiche({ isAnimateur: true }), undefined, { operation: 'create' })
+    expect(eventPages()).toEqual(EVENTS)
+
+    revalidatePath.mockClear()
+    await remove(fiche())
+    expect(eventPages()).toEqual(EVENTS)
+  })
+
+  it('are left alone for what they do not print', async () => {
+    await change(fiche({ phone: '07 00 00 00 00', photo: 8 }), fiche())
+    await change(fiche(), undefined, { operation: 'create' })
+
+    expect(eventPages()).toEqual([])
+  })
+})
+
 describe('a deleted adhérent', () => {
   it('refreshes every page that could have shown them', async () => {
     await remove(fiche())
@@ -202,7 +236,7 @@ describe('which pages', () => {
   it('skips a page that has no slug to be revalidated at', async () => {
     find.mockResolvedValueOnce({ docs: [{ slug: '' }, { slug: 'board' }] })
 
-    await remove(fiche())
+    await change(fiche({ photo: 8 }), fiche())
 
     expect(revalidatePath.mock.calls).toEqual([['/board'], ['/animation-team']])
   })

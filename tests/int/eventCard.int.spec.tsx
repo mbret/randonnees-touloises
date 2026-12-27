@@ -32,31 +32,51 @@ const details = (...lines: string[]): AgendaEvent['content'] => ({
 const lines = (event: Partial<AgendaEvent>) => {
   const html = renderToStaticMarkup(<EventCard date="2027-01-04" {...event} />)
 
-  return [...html.matchAll(/<p>(.*?)<\/p>/g)].map(([, line]) => line.replace(/<[^>]+>/g, ''))
+  return [...html.matchAll(/<p(?: [^>]*)?>(.*?)<\/p>/g)].map(([, line]) =>
+    line.replace(/<[^>]+>/g, ''),
+  )
 }
 
-describe('the distance and the dénivelé on the card', () => {
-  it('prints them under the first line of the details', () => {
+describe('what the event holds as fields, on the card', () => {
+  it('comes in a fixed order, above the details', () => {
     expect(
       lines({
-        content: details('Animateur : Isabelle', 'Repas tiré du sac'),
+        animateurs: ['Isabelle'],
+        content: details('Inscription obligatoire', 'Repas tiré du sac'),
         distance: 11.9,
         elevationGain: 261,
+        startLocation: { id: 1, latitude: null, longitude: null, notes: null, title: 'Bruley' },
       }),
-    ).toEqual(['Animateur : Isabelle', '11,9 Km - 261 D+', 'Repas tiré du sac'])
+    ).toEqual([
+      'Bruley',
+      'Animateur : Isabelle',
+      '11,9 Km - 261 D+',
+      'Inscription obligatoire',
+      'Repas tiré du sac',
+    ])
   })
 
-  it('prints them on an event with no details', () => {
-    expect(lines({ distance: 10, elevationGain: 75 })).toEqual(['10,0 Km - 75 D+'])
+  it('leaves an animateur typed in the details where the editor put it', () => {
+    expect(lines({ content: details('Animateur : Doudou', 'Repas'), distance: 10 })).toEqual([
+      '10,0 Km',
+      'Animateur : Doudou',
+      'Repas',
+    ])
   })
 
-  it('prints the one that is known', () => {
+  it('names several animateurs on one line', () => {
+    expect(lines({ animateurs: ['Pascal', 'Daniel D.'] })).toEqual([
+      'Animateurs : Pascal, Daniel D.',
+    ])
+  })
+
+  it('prints the one of the distance and the dénivelé that is known', () => {
     expect(lines({ distance: 10 })).toEqual(['10,0 Km'])
     expect(lines({ elevationGain: 0 })).toEqual(['0 D+'])
   })
 
-  it('leaves the details alone when neither is known', () => {
-    expect(lines({ content: details('Animateur : Isabelle') })).toEqual(['Animateur : Isabelle'])
+  it('prints no line for a field nobody filled', () => {
+    expect(lines({ animateurs: [], content: details('Repas') })).toEqual(['Repas'])
   })
 })
 

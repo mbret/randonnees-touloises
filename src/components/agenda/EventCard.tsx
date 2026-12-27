@@ -8,8 +8,9 @@ import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { cn } from '@/components/ui'
+import { Animateurs } from './Animateurs'
 import { MembersOnlyPill } from './MembersOnlyPill'
-import { withOutingFigures } from './outingFigures'
+import { formatOutingFigures } from './outingFigures'
 import { StartLocation } from './StartLocation'
 import { StartLocationMap } from './StartLocationMap'
 
@@ -28,10 +29,9 @@ import { StartLocationMap } from './StartLocationMap'
  * around it: the card already holds links, to the map and in the details, and
  * an `<a>` cannot hold another. Those sit above the stretched one.
  *
- * The meeting point is the one detail lifted out of that rich text and given a
- * line of its own, because it is the only one a reader has to act on. The
- * distance and the dénivelé are fields too, but they are printed inside the
- * text, under its first line — see `withOutingFigures`.
+ * What the event holds as fields comes first, in one order on every card: the
+ * meeting point, the animateur, then the distance and the dénivelé. The text
+ * the editor typed follows, untouched.
  *
  * The logo goes in the leading column rather than beside the name because that
  * column is already a fixed `w-14`: the tile costs the details not a pixel of
@@ -74,6 +74,7 @@ import { StartLocationMap } from './StartLocationMap'
  * space are styled here instead.
  */
 export function EventCard({
+  animateurs,
   content,
   credential,
   distance,
@@ -87,7 +88,7 @@ export function EventCard({
   summary,
   title,
 }: AgendaEvent) {
-  const details = withOutingFigures(content, { distance, elevationGain })
+  const figures = formatOutingFigures({ distance, elevationGain })
 
   return (
     <Item
@@ -170,7 +171,11 @@ export function EventCard({
         {startLocation && (
           <StartLocation className="mt-0.5 [&_a]:relative" location={startLocation} />
         )}
-        {details && (
+        {!!animateurs?.length && (
+          <Animateurs className="text-muted-foreground text-sm" names={animateurs} />
+        )}
+        {figures && <p className="text-muted-foreground text-sm font-bold">{figures}</p>}
+        {content && (
           <RichText
             className={cn(
               'text-muted-foreground space-y-1 text-sm',
@@ -178,7 +183,7 @@ export function EventCard({
               '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5',
               '[&_:is(h1,h2,h3,h4)]:text-foreground [&_:is(h1,h2,h3,h4)]:font-semibold',
             )}
-            data={details}
+            data={content}
             enableGutter={false}
             enableProse={false}
           />

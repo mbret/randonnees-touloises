@@ -5,6 +5,7 @@ import type { Media } from '@/payload-types'
 
 import type { AgendaEvent, AgendaLocation } from './groupEvents'
 import { dayInFrance, outingName, todayInFrance } from './groupEvents'
+import { readAnimateurs } from './readAnimateurs'
 import { eventPath } from '@/utilities/eventPath'
 import { hasRichText } from '@/utilities/hasRichText'
 
@@ -125,7 +126,7 @@ const readStartLocations = async (
 /**
  * Every published event from today onwards, in the flat shape the agenda groups.
  *
- * Nothing is populated beyond the two relationships a card prints.
+ * Nothing is populated beyond the three relationships a card prints.
  */
 export const getAgendaEvents = async (): Promise<AgendaEvent[]> => {
   const payload = await getPayload({ config: configPromise })
@@ -147,6 +148,7 @@ export const getAgendaEvents = async (): Promise<AgendaEvent[]> => {
 
   const categories = await readCategories(payload, docs)
   const startLocations = await readStartLocations(payload, docs)
+  const animateurs = await readAnimateurs(payload, docs)
 
   return docs.flatMap((doc) => {
     if (!doc.date) return []
@@ -175,6 +177,7 @@ export const getAgendaEvents = async (): Promise<AgendaEvent[]> => {
         date: dayInFrance(doc.date),
         startTime: doc.startTime ?? undefined,
         endTime: doc.endTime ?? undefined,
+        animateurs: animateurs.get(doc.id),
         distance: doc.distance ?? undefined,
         elevationGain: doc.elevationGain ?? undefined,
         membersOnly: doc.membersOnly ?? undefined,

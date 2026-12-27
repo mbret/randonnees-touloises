@@ -32,6 +32,7 @@ import * as migration_20261227_103112_event_distance_and_elevation from './20261
 import * as migration_20261227_103402_event_members_only from './20261227_103402_event_members_only';
 import * as migration_20261227_105721_payload_3_97_schema from './20261227_105721_payload_3_97_schema';
 import * as migration_20261227_111555_event_page_content from './20261227_111555_event_page_content';
+import * as migration_20261227_111833_event_animateurs from './20261227_111833_event_animateurs';
 
 export const migrations = [
   {
@@ -202,6 +203,11 @@ export const migrations = [
   {
     up: migration_20261227_111555_event_page_content.up,
     down: migration_20261227_111555_event_page_content.down,
-    name: '20261227_111555_event_page_content'
+    name: '20261227_111555_event_page_content',
+  },
+  {
+    up: migration_20261227_111833_event_animateurs.up,
+    down: migration_20261227_111833_event_animateurs.down,
+    name: '20261227_111833_event_animateurs'
   },
 ];

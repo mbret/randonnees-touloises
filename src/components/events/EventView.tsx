@@ -1,10 +1,14 @@
+import configPromise from '@payload-config'
 import { draftMode } from 'next/headers'
+import { getPayload } from 'payload'
 import React from 'react'
 
 import type { Event } from '@/payload-types'
 
+import { Animateurs } from '@/components/agenda/Animateurs'
 import { MembersOnlyPill } from '@/components/agenda/MembersOnlyPill'
 import { formatOutingFigures } from '@/components/agenda/outingFigures'
+import { readAnimateurs } from '@/components/agenda/readAnimateurs'
 import { StartLocation } from '@/components/agenda/StartLocation'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { PostViewClient } from '@/components/posts/PostViewClient'
@@ -20,6 +24,8 @@ export async function EventView({ event }: { event: Event }) {
   const { isEnabled: draft } = await draftMode()
   const { content, date, endTime, heroImage, membersOnly, pageContent, startTime } = event
   const startLocation = typeof event.startLocation === 'object' ? event.startLocation : null
+  const payload = await getPayload({ config: configPromise })
+  const animateurs = (await readAnimateurs(payload, [event], { draft })).get(event.id)
   const figures = formatOutingFigures({
     distance: event.distance ?? undefined,
     elevationGain: event.elevationGain ?? undefined,
@@ -46,9 +52,10 @@ export async function EventView({ event }: { event: Event }) {
       </ImageHero>
 
       <div className="container flex flex-col gap-8 pt-8">
-        {(startLocation || figures || hasRichText(content)) && (
+        {(startLocation || animateurs?.length || figures || hasRichText(content)) && (
           <div className="flex flex-col gap-3 border-b pb-8">
             {startLocation && <StartLocation location={startLocation} />}
+            {!!animateurs?.length && <Animateurs names={animateurs} />}
             {figures && <p className="font-semibold">{figures}</p>}
             {content && (
               <RichText className="w-full max-w-none" data={content} enableGutter={false} />

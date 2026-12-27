@@ -35,6 +35,8 @@ export type AgendaEvent = {
   date: string
   startTime?: string
   endTime?: string
+  /** Who leads it, as printed: 'Pascal', 'Daniel D.', 'Conseil d’Administration'. */
+  animateurs?: string[]
   /** Kilometres. */
   distance?: number
   /** Metres climbed over the whole walk, the « D+ ». */
