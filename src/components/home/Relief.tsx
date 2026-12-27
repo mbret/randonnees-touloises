@@ -11,8 +11,8 @@ import { NARROW_RANGES, type Ranges, WIDE_RANGES } from '@/components/common/mou
  * twice on one page reads as a stamp.
  *
  * Cropped to 48 of their 64 units: what is left out is the solid ground, which
- * the page provides here. A phone draws those 48 units in 32px, where the
- * hero's last button sits 40px above the edge.
+ * the page provides here. A phone draws those 48 units in 32px, to leave more
+ * of its shorter photograph in view.
  */
 const mask = (path: string, width: number) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 48" preserveAspectRatio="none"><path d="${path}" transform="matrix(-1 0 0 1 ${width} 0)"/></svg>`
