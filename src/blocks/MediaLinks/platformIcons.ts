@@ -1,6 +1,8 @@
 import type { LucideIcon } from 'lucide-react'
 
-import { Images, Link2, Youtube } from 'lucide-react'
+import { Images, Link2 } from 'lucide-react'
+
+import { YoutubeIcon } from '@/components/ui/brandIcons'
 
 import type { MediaPlatform } from './platforms'
 
@@ -13,6 +15,6 @@ import type { MediaPlatform } from './platforms'
  */
 export const mediaPlatformIcons: Record<MediaPlatform, LucideIcon> = {
   googlePhotos: Images,
-  youtube: Youtube,
+  youtube: YoutubeIcon,
   other: Link2,
 }
