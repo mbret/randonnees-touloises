@@ -498,6 +498,7 @@ export interface User {
   id: number;
   name?: string | null;
   roles?: ('admin' | 'customer')[] | null;
+  password?: string | null;
   adherent?: {
     docs?: (number | Adherent)[];
     hasNextPage?: boolean;
@@ -535,7 +536,6 @@ export interface User {
         expiresAt: string;
       }[]
     | null;
-  password?: string | null;
   collection: 'users';
 }
 /**
@@ -2414,6 +2414,7 @@ export interface CategoriesSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   roles?: T;
+  password?: T;
   adherent?: T;
   orders?: T;
   cart?: T;

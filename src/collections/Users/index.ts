@@ -11,6 +11,7 @@ import {
   revalidateAuthorPagesDelete,
 } from './hooks/revalidateAuthorPages'
 import { expireSignedInCookie, setSignedInCookie } from './hooks/signedInCookie'
+import { validatePasswordLength } from './password'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -48,6 +49,15 @@ export const Users: CollectionConfig = {
       label: 'Nom',
     },
     roleField,
+    /* Payload validates this override at sign-up, update and reset. Virtual: it gets no column. */
+    {
+      name: 'password',
+      type: 'text',
+      label: 'Mot de passe',
+      hidden: true,
+      validate: validatePasswordLength,
+      virtual: true,
+    },
     /**
      * The adhérent this account belongs to, if the club has a row for them.
      *
