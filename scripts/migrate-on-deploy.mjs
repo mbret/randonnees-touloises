@@ -23,8 +23,15 @@
  * `VERCEL_ENV` is set to `production`, `preview` or `development` on Vercel and
  * unset everywhere else, so a local `pnpm ci` still migrates whatever `.env`
  * points at, exactly as it did before.
+ *
+ * The Payload CLI sometimes exits with code 0 before it has read a migration
+ * (https://github.com/payloadcms/payload/issues/17757), so its exit code alone
+ * does not say that the schema is up to date. A run counts once it has printed
+ * the line it ends on. Starting it again is safe: a migration the database has
+ * recorded is not run twice.
  */
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { delimiter, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -43,13 +50,39 @@ if (VERCEL_ENV && VERCEL_ENV !== 'production') {
  * way, so running it by hand behaves the same as the build does. */
 const binDir = join(dirname(dirname(fileURLToPath(import.meta.url))), 'node_modules', '.bin')
 
-const { status } = spawnSync('payload', ['migrate'], {
-  stdio: 'inherit',
-  env: {
-    ...process.env,
-    NODE_OPTIONS: '--no-deprecation',
-    PATH: `${binDir}${delimiter}${process.env.PATH ?? ''}`,
-  },
-})
+const ATTEMPTS = 5
 
-process.exit(status ?? 1)
+async function migrate() {
+  const child = spawn('payload', ['migrate'], {
+    stdio: ['inherit', 'pipe', 'inherit'],
+    env: {
+      ...process.env,
+      NODE_OPTIONS: '--no-deprecation',
+      PATH: `${binDir}${delimiter}${process.env.PATH ?? ''}`,
+    },
+  })
+
+  let output = ''
+  child.stdout.setEncoding('utf8').on('data', (text) => {
+    process.stdout.write(text)
+    output += text
+  })
+
+  const [status] = await once(child, 'close')
+
+  return { finished: output.includes('Done.'), status }
+}
+
+for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+  const { finished, status } = await migrate()
+
+  if (status !== 0) process.exit(status ?? 1)
+  if (finished) process.exit(0)
+
+  console.warn(
+    `\`payload migrate\` stopped before it printed "Done." (attempt ${attempt} of ${ATTEMPTS}).`,
+  )
+}
+
+console.error('The migrations may not have run, so this deployment stops here.')
+process.exit(1)
