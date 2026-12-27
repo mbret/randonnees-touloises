@@ -3,7 +3,9 @@ import { render, cleanup } from '@testing-library/react'
 
 import type { General } from '@/payload-types'
 
-let general: Partial<General> = {}
+const TEXTS = { heroTagline: 'Marcher ensemble.' }
+
+let general: Partial<General> = TEXTS
 
 vi.mock('@/utilities/getGlobals', () => ({
   getCachedGlobal: () => async () => general,
@@ -25,7 +27,7 @@ const hero = async () => {
 }
 
 beforeEach(() => {
-  general = {}
+  general = TEXTS
 })
 
 afterEach(cleanup)
@@ -33,6 +35,7 @@ afterEach(cleanup)
 describe('HomeHero', () => {
   it('draws the photograph the club chose', async () => {
     general = {
+      ...TEXTS,
       homeHeroImage: {
         id: 7,
         url: '/api/media/file/col-du-galibier.jpg',
@@ -56,6 +59,7 @@ describe('HomeHero', () => {
    */
   it('asks the optimiser for nothing', async () => {
     general = {
+      ...TEXTS,
       homeHeroImage: {
         id: 7,
         url: '/api/media/file/col-du-galibier.jpg',
@@ -79,8 +83,31 @@ describe('HomeHero', () => {
   /* Belt and braces on the depth the global is read at: an unresolved upload
    * comes back as an id, which is not something `next/image` can draw. */
   it('shows the stand-in when the upload has not been resolved', async () => {
-    general = { homeHeroImage: 7 }
+    general = { ...TEXTS, homeHeroImage: 7 }
 
     expect(await hero()).toEqual({ photograph: undefined, standIn: 'Photo d’en-tête à définir' })
+  })
+
+  const tagline = async () => {
+    const { container } = render(await HomeHero())
+    const orange = container.querySelector('.text-brand-orange')
+
+    return { orange: orange?.textContent, text: container.querySelector('h1 + p')?.textContent }
+  }
+
+  /* U+00A0 before the year, so it never sits alone on a line. */
+  it('puts the chosen words of the tagline in orange', async () => {
+    general = { heroTagline: 'Marcher ensemble, depuis 1987 !', heroHighlight: 'depuis 1987' }
+
+    expect(await tagline()).toEqual({
+      orange: 'depuis\u00a01987',
+      text: 'Marcher ensemble, depuis\u00a01987 !',
+    })
+  })
+
+  it('draws the tagline in one colour when no words are chosen', async () => {
+    general = { heroTagline: 'Marcher ensemble.', heroHighlight: null }
+
+    expect(await tagline()).toEqual({ orange: undefined, text: 'Marcher ensemble.' })
   })
 })
