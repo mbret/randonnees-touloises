@@ -1,3 +1,4 @@
+import { adminOnly } from '@/access/adminOnly'
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
@@ -22,6 +23,7 @@ import { DefaultDocumentIDType, Where } from 'payload'
 
 export const ProductsCollection: CollectionOverride = ({ defaultCollection }) => ({
   ...defaultCollection,
+  access: { ...defaultCollection.access, readVersions: adminOnly },
   labels: {
     singular: 'Produit',
     plural: 'Produits',

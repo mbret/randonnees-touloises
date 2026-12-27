@@ -99,7 +99,7 @@ See the [Collections](https://payloadcms.com/docs/configuration/collections) doc
 
 - #### Users (Authentication)
 
-  Users are auth-enabled collections that have access to the admin panel and unpublished content. See [Access Control](#access-control) for more details.
+  Anyone can create an account. Only an account with the `admin` role has access to the admin panel and to unpublished content. See [Access Control](#access-control) for more details.
 
   For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/main/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
 
@@ -135,9 +135,9 @@ See the [Globals](https://payloadcms.com/docs/configuration/globals) docs for de
 
 Basic access control is setup to limit access to various content based based on publishing status.
 
-- `users`: Users can access the admin panel and create or edit content.
-- `posts`: Everyone can access published posts, but only users can create, update, or delete them.
-- `pages`: Everyone can access published pages, but only users can create, update, or delete them.
+- `users`: Anyone can create an account. Only an account with the `admin` role can access the admin panel and create or edit content.
+- `posts`: Everyone can access published posts, but only administrators can create, update, or delete them.
+- `pages`: Everyone can access published pages, but only administrators can create, update, or delete them.
 
 For more details on how to extend this functionality, see the [Payload Access Control](https://payloadcms.com/docs/access-control/overview#access-control) docs.
 

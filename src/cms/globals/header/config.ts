@@ -1,5 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
+import { adminOnly } from '@/access/adminOnly'
 import { link } from '@/fields/link'
 import { navOrderDescription } from '@/navigation/Header/navOrderDescription'
 import { revalidateHeader } from './revalidateHeader'
@@ -9,6 +10,8 @@ export const Header: GlobalConfig = {
   label: 'En-tête',
   access: {
     read: () => true,
+    // Anyone can create an account, so a signed-in user is not enough.
+    update: adminOnly,
   },
   fields: [
     /**

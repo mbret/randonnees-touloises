@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '../../access/authenticated'
+import { adminOnly } from '@/access/adminOnly'
 import { publicAccess } from '@/access/publicAccess'
 import { fillTitle } from './hooks/fillTitle'
 import { revalidateLocation, revalidateLocationDelete } from './hooks/revalidateLocation'
@@ -48,11 +48,12 @@ export const Locations: CollectionConfig<'locations'> = {
     plural: 'Lieux de départ',
   },
   access: {
-    create: authenticated,
-    delete: authenticated,
+    // Anyone can create an account, so a signed-in user is not enough.
+    create: adminOnly,
+    delete: adminOnly,
     // Read by the agenda, which queries as the public would.
     read: publicAccess,
-    update: authenticated,
+    update: adminOnly,
   },
   admin: {
     defaultColumns: ['title', 'commune', 'updatedAt'],

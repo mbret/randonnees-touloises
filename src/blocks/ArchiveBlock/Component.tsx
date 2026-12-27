@@ -26,6 +26,7 @@ export const ArchiveBlock: React.FC<
       collection: 'posts',
       depth: 1,
       limit,
+      overrideAccess: false,
       // An archive of posts means the actualités: the programme has a section of
       // its own, and its entries would otherwise bury the news here.
       where: withoutPrograms,
