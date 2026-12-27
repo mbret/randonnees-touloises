@@ -1,5 +1,7 @@
 import React from 'react'
 
+import { NARROW_RANGES, type Ranges, WIDE_RANGES } from '@/components/common/mountainRanges'
+
 /**
  * The horizon the footer rises behind, and two of the club's own on the crest.
  *
@@ -19,35 +21,6 @@ import React from 'react'
  * step up from it — see `--plaque-ground` and `--plaque-ridge` in globals.css,
  * and `--plaque-sky` there for the band the peaks rise out of.
  */
-
-/**
- * Two drawings of the same range, because one stretched across every screen is
- * not the same drawing.
- *
- * `preserveAspectRatio="none"` maps the viewBox width onto whatever width the
- * band has and leaves the height alone, which is what keeps the peaks at a
- * fixed number of pixels tall. It also means the *slopes* are whatever the
- * viewport makes them: the narrow drawing put on a 1400px screen is stretched
- * three and a half times, and a range that reads as the Vosges on a phone
- * flattens into rolling nothing on a laptop. The wide drawing carries more
- * peaks across a wider viewBox, so both land near 1:1 where they are used.
- *
- * The crest the walkers stand on is deliberately flat, and sits at the same
- * fraction of the width in both — from 50.3% to 65.1%. That is what lets one
- * pair of figures, positioned in percent, stand on the ground in both drawings
- * and at every width between: a sloping crest would only line up at one.
- */
-const NARROW = {
-  viewBox: '0 0 390 64',
-  far: 'M0,34 L40,22 L74,32 L118,10 L156,28 L196,16 L236,30 L280,12 L318,26 L352,18 L390,30 L390,64 L0,64 Z',
-  near: 'M0,46 L34,34 L58,41 L96,20 L128,38 L156,30 L196,30 L254,30 L268,40 L300,25 L330,39 L356,30 L390,43 L390,64 L0,64 Z',
-}
-
-const WIDE = {
-  viewBox: '0 0 1100 64',
-  far: 'M0,32 L90,18 L170,30 L260,8 L340,26 L430,14 L520,26 L610,10 L700,26 L790,12 L880,28 L970,16 L1050,28 L1100,22 L1100,64 L0,64 Z',
-  near: 'M0,44 L70,32 L130,42 L210,18 L285,38 L345,28 L420,44 L490,34 L553,30 L716,30 L760,42 L830,22 L900,38 L960,28 L1030,42 L1100,34 L1100,64 L0,64 Z',
-}
 
 /**
  * The paint, and it is a `style` rather than a `fill` attribute on purpose:
@@ -97,9 +70,9 @@ const SKY_WASH = { fill: 'var(--plaque-sky, transparent)' }
  * sky above the peaks would be footer brown and there would be no skyline at
  * all.
  */
-function Range({ className, far, near, viewBox }: { className: string } & typeof NARROW) {
+function Range({ className, far, near, width }: { className: string } & Ranges) {
   return (
-    <svg className={className} preserveAspectRatio="none" viewBox={viewBox}>
+    <svg className={className} preserveAspectRatio="none" viewBox={`0 0 ${width} 64`}>
       <rect height="100%" style={SKY} width="100%" />
       <rect height="100%" style={SKY_WASH} width="100%" />
       <path d={far} style={RIDGE} />
@@ -141,8 +114,8 @@ function Walker({ x }: { x: number }) {
 export function Skyline() {
   return (
     <div aria-hidden className="relative h-16 dark:hidden">
-      <Range {...NARROW} className="block h-16 w-full md:hidden" />
-      <Range {...WIDE} className="hidden h-16 w-full md:block" />
+      <Range {...NARROW_RANGES} className="block h-16 w-full md:hidden" />
+      <Range {...WIDE_RANGES} className="hidden h-16 w-full md:block" />
 
       {/* Their own drawing rather than two more paths in the range above, which
           is stretched: people stretched three times sideways stop being people.

@@ -242,9 +242,7 @@ export async function HomeHero() {
         <div className="absolute inset-0 hidden sm:block" style={{ backgroundImage: SCRIM }} />
       </div>
 
-      {/* The deeper foot starts at `sm` because `Relief` does too: its summits
-          rise up to 48px into the photograph there, and 32 on a phone. */}
-      <div className="container py-10 sm:pb-14 md:py-14">
+      <div className="container py-10 md:py-14">
         {/* One heading and one paragraph that swap costumes at `sm`: on a
             phone the name is the title at 36px with the sentence under it at
             18px, and from `sm` the name is a kicker over the sentence.
