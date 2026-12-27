@@ -6,6 +6,8 @@ import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { cn } from '@/components/ui'
+import { MembersOnlyPill } from './MembersOnlyPill'
+import { withOutingFigures } from './outingFigures'
 import { StartLocation } from './StartLocation'
 import { StartLocationMap } from './StartLocationMap'
 
@@ -24,8 +26,8 @@ import { StartLocationMap } from './StartLocationMap'
  *
  * The meeting point is the one detail lifted out of that rich text and given a
  * line of its own, because it is the only one a reader has to act on. The
- * animateur, the kilométrage and the dénivelé stay in the text, in the order the
- * editor chose — the card imposes none on them.
+ * distance and the dénivelé are fields too, but they are printed inside the
+ * text, under its first line — see `withOutingFigures`.
  *
  * The logo goes in the leading column rather than beside the name because that
  * column is already a fixed `w-14`: the tile costs the details not a pixel of
@@ -70,13 +72,18 @@ import { StartLocationMap } from './StartLocationMap'
 export function EventCard({
   content,
   credential,
+  distance,
+  elevationGain,
   endTime,
   logo,
+  membersOnly,
   startLocation,
   startTime,
   summary,
   title,
 }: AgendaEvent) {
+  const details = withOutingFigures(content, { distance, elevationGain })
+
   return (
     <Item variant="outline">
       {(logo || startTime) && (
@@ -140,10 +147,11 @@ export function EventCard({
                 {!credential.alt?.trim() && <span className="sr-only">Label officiel</span>}
               </>
             )}
+            {membersOnly && <MembersOnlyPill />}
           </ItemTitle>
         )}
         {startLocation && <StartLocation className="mt-0.5" location={startLocation} />}
-        {content && (
+        {details && (
           <RichText
             className={cn(
               'text-muted-foreground space-y-1 text-sm',
@@ -151,7 +159,7 @@ export function EventCard({
               '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5',
               '[&_:is(h1,h2,h3,h4)]:text-foreground [&_:is(h1,h2,h3,h4)]:font-semibold',
             )}
-            data={content}
+            data={details}
             enableGutter={false}
             enableProse={false}
           />

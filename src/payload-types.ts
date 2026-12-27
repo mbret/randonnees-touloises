@@ -1449,6 +1449,12 @@ export interface Event {
   outingCategory?: (number | null) | OutingCategory;
   startTime?: string | null;
   endTime?: string | null;
+  distance?: number | null;
+  elevationGain?: number | null;
+  /**
+   * Affiche l’étiquette « Réservé aux adhérent(e)s » à côté du nom de l’événement.
+   */
+  membersOnly?: boolean | null;
   /**
    * Cherchez un lieu déjà utilisé, ou créez-le s’il est nouveau.
    */
@@ -2217,6 +2223,9 @@ export interface EventsSelect<T extends boolean = true> {
   outingCategory?: T;
   startTime?: T;
   endTime?: T;
+  distance?: T;
+  elevationGain?: T;
+  membersOnly?: T;
   startLocation?: T;
   content?: T;
   categories?: T;

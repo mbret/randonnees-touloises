@@ -78,6 +78,9 @@ export const Events: CollectionConfig<'events'> = {
     date: true,
     startTime: true,
     endTime: true,
+    distance: true,
+    elevationGain: true,
+    membersOnly: true,
     content: true,
     startLocation: true,
   },
@@ -166,6 +169,41 @@ export const Events: CollectionConfig<'events'> = {
           },
         },
       ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'distance',
+          type: 'number',
+          label: 'Distance (km)',
+          min: 0,
+          admin: {
+            placeholder: '11,9',
+            step: 0.1,
+            width: '50%',
+          },
+        },
+        {
+          name: 'elevationGain',
+          type: 'number',
+          label: 'Dénivelé positif (m)',
+          min: 0,
+          admin: {
+            placeholder: '261',
+            width: '50%',
+          },
+        },
+      ],
+    },
+    {
+      name: 'membersOnly',
+      type: 'checkbox',
+      label: 'Réservé aux adhérent(e)s',
+      admin: {
+        description:
+          'Affiche l’étiquette « Réservé aux adhérent(e)s » à côté du nom de l’événement.',
+      },
     },
     /**
      * Where the walk starts, as a document rather than as a line of the body

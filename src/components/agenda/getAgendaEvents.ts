@@ -174,6 +174,9 @@ export const getAgendaEvents = async (): Promise<AgendaEvent[]> => {
         date: dayInFrance(doc.date),
         startTime: doc.startTime ?? undefined,
         endTime: doc.endTime ?? undefined,
+        distance: doc.distance ?? undefined,
+        elevationGain: doc.elevationGain ?? undefined,
+        membersOnly: doc.membersOnly ?? undefined,
         content: doc.content,
         ...(typeof doc.startLocation === 'number' && startLocations.has(doc.startLocation)
           ? { startLocation: startLocations.get(doc.startLocation) }
