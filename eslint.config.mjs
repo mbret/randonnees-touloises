@@ -3,6 +3,8 @@ import nextCoreWebVitals from 'eslint-config-next/core-web-vitals'
 import nextTypescript from 'eslint-config-next/typescript'
 import reactHooks from 'eslint-plugin-react-hooks'
 
+import { noPersonalData } from './eslint-rules/no-personal-data.mjs'
+
 export default defineConfig([
   ...nextCoreWebVitals,
   ...nextTypescript,
@@ -47,6 +49,12 @@ export default defineConfig([
     rules: {
       '@typescript-eslint/no-unused-vars': 'off',
     },
+  },
+  {
+    // An error, so that `pnpm run ci` stops before it runs the migration.
+    files: ['src/migrations/**/*.ts'],
+    plugins: { local: { rules: { 'no-personal-data': noPersonalData } } },
+    rules: { 'local/no-personal-data': 'error' },
   },
   {
     /**
