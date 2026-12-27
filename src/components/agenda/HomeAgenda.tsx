@@ -28,9 +28,7 @@ export async function HomeAgenda() {
   const months = groupEventsByMonth(events)
 
   return (
-    /* From `sm` the terrain above rises 48px over this section's edge, and the
-     * header covers 80: a link here lands with the summits clear of it. */
-    <section className="container scroll-mt-24 py-16 sm:scroll-mt-32 md:py-24" id="agenda">
+    <section className="container scroll-mt-24 py-16 md:py-24" id="agenda">
       <div className="text-center">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{agendaTitle}</h2>
         <p className="text-muted-foreground mt-4 text-sm leading-relaxed">{agendaIntro}</p>
