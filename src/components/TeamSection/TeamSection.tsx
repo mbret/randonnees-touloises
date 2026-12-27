@@ -1,14 +1,12 @@
+import { MailIcon, PhoneIcon, WebhookIcon } from 'lucide-react'
 import {
   FacebookIcon,
   GithubIcon,
   InstagramIcon,
   LinkedinIcon,
-  MailIcon,
-  PhoneIcon,
   TwitterIcon,
-  WebhookIcon,
   YoutubeIcon,
-} from 'lucide-react'
+} from '@/components/ui/brandIcons'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Media as MediaType } from '@/payload-types'

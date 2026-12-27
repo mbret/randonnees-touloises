@@ -4897,8 +4897,8 @@
         }
       },
       "indexes": {
-        "_pages_v_blocks_membership_tiers_tiers_link_visibility_order_idx": {
-          "name": "_pages_v_blocks_membership_tiers_tiers_link_visibility_order_idx",
+        "_pages_v_blocks_membership_tiers_tiers_link_visibi_cc6ae45a_idx": {
+          "name": "_pages_v_blocks_membership_tiers_tiers_link_visibi_cc6ae45a_idx",
           "columns": [
             {
               "expression": "order",
@@ -4912,8 +4912,8 @@
           "method": "btree",
           "with": {}
         },
-        "_pages_v_blocks_membership_tiers_tiers_link_visibility_parent_idx": {
-          "name": "_pages_v_blocks_membership_tiers_tiers_link_visibility_parent_idx",
+        "_pages_v_blocks_membership_tiers_tiers_link_visibi_f701b5a2_idx": {
+          "name": "_pages_v_blocks_membership_tiers_tiers_link_visibi_f701b5a2_idx",
           "columns": [
             {
               "expression": "parent_id",
@@ -4929,8 +4929,8 @@
         }
       },
       "foreignKeys": {
-        "_pages_v_blocks_membership_tiers_tiers_link_visibility_parent_fk": {
-          "name": "_pages_v_blocks_membership_tiers_tiers_link_visibility_parent_fk",
+        "_pages_v_blocks_membership_tiers_tiers_link_visibil_35f4c09c_fk": {
+          "name": "_pages_v_blocks_membership_tiers_tiers_link_visibil_35f4c09c_fk",
           "tableFrom": "_pages_v_blocks_membership_tiers_tiers_link_visibility",
           "tableTo": "_pages_v_blocks_membership_tiers_tiers",
           "columnsFrom": [
@@ -15256,19 +15256,6 @@
           "onDelete": "set null",
           "onUpdate": "no action"
         },
-        "_products_v_version_gallery_variant_option_id_variant_options_id_fk": {
-          "name": "_products_v_version_gallery_variant_option_id_variant_options_id_fk",
-          "tableFrom": "_products_v_version_gallery",
-          "tableTo": "variant_options",
-          "columnsFrom": [
-            "variant_option_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
         "_products_v_version_gallery_parent_id_fk": {
           "name": "_products_v_version_gallery_parent_id_fk",
           "tableFrom": "_products_v_version_gallery",
@@ -15280,6 +15267,19 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "_products_v_version_gallery_variant_option_id_varia_c95e0c52_fk": {
+          "name": "_products_v_version_gallery_variant_option_id_varia_c95e0c52_fk",
+          "tableFrom": "_products_v_version_gallery",
+          "tableTo": "variant_options",
+          "columnsFrom": [
+            "variant_option_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -21751,6 +21751,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "1f280d4f-bf12-4e02-b5ec-30f88e6e1925",
+  "id": "365b11f2-76cb-4238-9224-fc60a6aa8256",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
