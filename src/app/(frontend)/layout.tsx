@@ -18,8 +18,7 @@ import { ClubJsonLd } from '@/seo/jsonld/ClubJsonLd'
 import { Favicon } from '@/metadata/Favicon'
 import { MediaProvider } from '@/metadata/MediaProvider'
 import { getCachedMedias } from '@/metadata/getMedias'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
+import { VercelMeasurement } from '@/components/VercelMeasurement'
 
 /**
  * Self-hosted by `next/font`, so no request leaves for Google at runtime and
@@ -157,8 +156,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
          * regenerates — so the admin panel stays out of the page-view counts
          * and the site's own metrics are not skewed by editing sessions.
          */}
-        <Analytics />
-        <SpeedInsights />
+        <VercelMeasurement />
       </body>
     </html>
   )
