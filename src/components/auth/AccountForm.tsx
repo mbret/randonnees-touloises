@@ -13,6 +13,7 @@ import { getClientSideURL } from '@/utilities/getURL'
 import { FormItem } from '@/components/common/FormItem'
 import { FormError } from '@/components/common/FormError'
 import type { AuthContext } from '@/providers/auth/context'
+import { validatePasswordLength } from '@/collections/Users/password'
 
 type FormData = {
   email: string
@@ -157,7 +158,10 @@ export const AccountForm: React.FC = () => {
               </Label>
               <Input
                 id="password"
-                {...register('password', { required: 'Please provide a new password.' })}
+                {...register('password', {
+                  required: 'Please provide a new password.',
+                  validate: validatePasswordLength,
+                })}
                 type="password"
               />
               {errors.password && <FormError message={errors.password.message} />}

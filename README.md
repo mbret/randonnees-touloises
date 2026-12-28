@@ -295,10 +295,11 @@ pnpm seed:local
 ```
 
 It brings the Postgres container up (the same `docker:dev:infra` step `pnpm dev`
-runs), applies the migrations, creates an admin user (`admin@example.com` / `password`,
+runs), applies the migrations, creates an admin user (`admin@example.com` / `local-admin-password`,
 override with `SEED_EMAIL` and `SEED_PASSWORD`), then runs every import script
 in `scripts/` in dependency order — portraits, agenda, programme, and the pages
-carried over from the previous site.
+carried over from the previous site. An admin user that an earlier run created keeps
+its password: for the end-to-end tests, set `SEED_PASSWORD` to that password.
 
 - `DRY_RUN=1` reports what each step would do and writes nothing. It does not
   apply migrations either, so run it against a database whose schema is already

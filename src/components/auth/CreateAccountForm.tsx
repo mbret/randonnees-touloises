@@ -1,5 +1,6 @@
 'use client'
 
+import { validatePasswordLength } from '@/collections/Users/password'
 import { FormError } from '@/components/common/FormError'
 import { FormItem } from '@/components/common/FormItem'
 import { Message } from '@/components/common/Message'
@@ -92,7 +93,10 @@ export const CreateAccountForm: React.FC = () => {
           </Label>
           <Input
             id="password"
-            {...register('password', { required: 'Le mot de passe est obligatoire.' })}
+            {...register('password', {
+              required: 'Le mot de passe est obligatoire.',
+              validate: validatePasswordLength,
+            })}
             type="password"
           />
           {errors.password && <FormError message={errors.password.message} />}

@@ -23,7 +23,7 @@ const main = async () => {
    * a domain with a dot in it, and example.com is the one reserved for exactly
    * this. */
   const email = process.env.SEED_EMAIL || 'admin@example.com'
-  const password = process.env.SEED_PASSWORD || 'password'
+  const password = process.env.SEED_PASSWORD || 'local-admin-password'
   const name = process.env.SEED_NAME || 'Administrateur local'
 
   const { default: config } = await import('@payload-config')

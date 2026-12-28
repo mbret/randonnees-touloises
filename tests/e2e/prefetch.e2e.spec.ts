@@ -5,7 +5,7 @@ const BASE_URL = 'http://localhost:3000'
 /** Only an administrator edits the footer. `scripts/create-local-user.ts` creates this one. */
 const ADMIN = {
   email: process.env.SEED_EMAIL || 'admin@example.com',
-  password: process.env.SEED_PASSWORD || 'password',
+  password: process.env.SEED_PASSWORD || 'local-admin-password',
 }
 
 /** An uploaded file that a footer link points at, as an editor links a PDF. */

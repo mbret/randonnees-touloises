@@ -5,12 +5,14 @@ import { adminOnly } from '@/access/adminOnly'
 import { adminOrSelf } from '@/access/adminOrSelf'
 import { checkRole } from '@/access/utilities'
 import { roleField } from '@/fields/role'
+import { getServerSideURL } from '@/utilities/getURL'
 import {
   noteAuthorPagesBeforeDelete,
   revalidateAuthorPages,
   revalidateAuthorPagesDelete,
 } from './hooks/revalidateAuthorPages'
 import { expireSignedInCookie, setSignedInCookie } from './hooks/signedInCookie'
+import { validatePasswordLength } from './password'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -32,7 +34,10 @@ export const Users: CollectionConfig = {
     defaultColumns: ['name', 'email'],
     useAsTitle: 'name',
   },
-  auth: true,
+  auth: {
+    // A local run is on http, where a browser can refuse a Secure cookie.
+    cookies: { secure: getServerSideURL().startsWith('https:') },
+  },
   hooks: {
     afterChange: [revalidateAuthorPages],
     afterDelete: [revalidateAuthorPagesDelete],
@@ -48,6 +53,15 @@ export const Users: CollectionConfig = {
       label: 'Nom',
     },
     roleField,
+    /* Payload validates this override at sign-up, update and reset. Virtual: it gets no column. */
+    {
+      name: 'password',
+      type: 'text',
+      label: 'Mot de passe',
+      hidden: true,
+      validate: validatePasswordLength,
+      virtual: true,
+    },
     /**
      * The adhérent this account belongs to, if the club has a row for them.
      *
