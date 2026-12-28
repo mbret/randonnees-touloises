@@ -1,40 +1,41 @@
 import type { Metadata } from 'next'
 
+import { SignInLinkForm } from '@/components/account/SignInLinkForm'
+import { getMemberEmail } from '@/members/session'
 import { SEO_NOINDEX } from '@/seo/constants'
 import { servedAt } from '@/seo/servedAt'
+import { redirect } from 'next/navigation'
 import React from 'react'
 
-import { redirect } from 'next/navigation'
-import { RenderParams } from '@/components/common/RenderParams/RenderParams'
-import { LoginForm } from '@/components/auth/LoginForm'
-import { getSignedInUser } from '@/utilities/getSignedInUser'
-
 export default async function Login() {
-  const user = await getSignedInUser()
-
-  if (user) {
-    redirect(`/account?warning=${encodeURIComponent('Vous êtes déjà connecté.')}`)
-  }
+  if (await getMemberEmail()) redirect('/account')
 
   return (
-    <div className="container">
-      <div className="max-w-xl mx-auto my-12">
-        <RenderParams />
+    <div className="page-shell">
+      <div className="container">
+        <div className="mx-auto flex max-w-xl flex-col gap-8">
+          <div className="prose dark:prose-invert">
+            <h1>Espace adhérent</h1>
+            <p>
+              Consultez les informations que le club a sur vous, et choisissez ce que le site peut
+              publier. Cet espace est réservé aux adhérents qui ont une licence.
+            </p>
+            <p>
+              Il n’y a pas de mot de passe. Saisissez l’adresse e-mail que vous avez donnée au club,
+              et nous vous envoyons un lien pour entrer.
+            </p>
+          </div>
 
-        <h1 className="mb-4 text-[1.8rem]">Connexion</h1>
-        <p className="mb-8">
-          Connectez-vous à votre espace adhérent des Randonnées Touloises pour gérer vos
-          informations personnelles.
-        </p>
-        <LoginForm />
+          <SignInLinkForm />
+        </div>
       </div>
     </div>
   )
 }
 
 export const metadata: Metadata = {
-  description: 'Connectez-vous à votre espace adhérent des Randonnées Touloises.',
+  description: 'Entrez dans votre espace adhérent des Randonnées Touloises.',
   ...servedAt('/login'),
   robots: SEO_NOINDEX,
-  title: 'Connexion',
+  title: 'Espace adhérent',
 }

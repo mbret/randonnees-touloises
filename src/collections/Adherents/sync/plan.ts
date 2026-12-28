@@ -130,11 +130,9 @@ const sameValue = (field: keyof SheetFields, before: unknown, after: unknown): b
  *      file may well be a filtered export, and "not in this file" would
  *      otherwise be indistinguishable from "no longer a member".
  *
- * What this cannot protect against is a re-import overwriting a value a member
- * changed themselves through their own account, since the sheet wins every time
- * it has an opinion. Nothing writes those fields but this import today; the sync
- * page says so in as many words, and the fix when it matters is a merge base
- * recorded per adhérent.
+ * The sheet wins every time it has an opinion, also over a value corrected by
+ * hand in the admin. Members cannot edit the fields it owns; the day they can,
+ * this needs a merge base recorded per adhérent.
  */
 export const buildPlan = ({
   existing,

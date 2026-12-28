@@ -82,6 +82,11 @@ export const staticNavItems: StaticNavItem[] = [
     navOrder: 80,
     link: { label: 'Trombinoscope', type: 'custom', url: '/trombinoscope' },
   },
+  {
+    id: 'static-account',
+    navOrder: 90,
+    link: { label: 'Espace adhérent', type: 'custom', url: '/account' },
+  },
 ]
 
 const staticUrls = new Set(

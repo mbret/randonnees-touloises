@@ -1,10 +1,9 @@
 import { test, expect, type APIResponse, type Page } from '@playwright/test'
 
+import { ADMIN } from './admin'
+
 const BASE_URL = 'http://localhost:3000'
 const SIGNED_IN_COOKIE = 'payload-signed-in'
-
-const password = 'not-a-real-password-1'
-const newEmail = () => `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.net`
 
 /** Every `/api/users/me` the page asks, from the moment this is called. */
 const recordMeRequests = (page: Page) => {
@@ -25,14 +24,6 @@ const signedInCookie = (response: APIResponse) =>
   setCookies(response).find((cookie) => cookie.startsWith(`${SIGNED_IN_COOKIE}=`))
 
 test.describe('Who is signed in', () => {
-  let email: string
-
-  test.beforeEach(async ({ request }) => {
-    email = newEmail()
-    const created = await request.post(`${BASE_URL}/api/users`, { data: { email, password } })
-    expect(created.ok()).toBe(true)
-  })
-
   test('an anonymous page load does not ask /api/users/me', async ({ page }) => {
     const me = recordMeRequests(page)
 
@@ -46,11 +37,8 @@ test.describe('Who is signed in', () => {
   test('after logging in, the page asks /api/users/me and shows the admin bar', async ({
     page,
   }) => {
-    await page.goto(`${BASE_URL}/login`)
-    await page.getByLabel('Adresse e-mail').fill(email)
-    await page.getByLabel('Mot de passe').fill(password)
-    await page.getByRole('button', { name: 'Se connecter' }).click()
-    await page.waitForURL(/\/account/)
+    const login = await page.request.post(`${BASE_URL}/api/users/login`, { data: ADMIN })
+    expect(login.ok()).toBe(true)
 
     const me = recordMeRequests(page)
     await page.goto(BASE_URL)
@@ -59,32 +47,17 @@ test.describe('Who is signed in', () => {
     expect(me.length).toBeGreaterThan(0)
   })
 
-  test('a signed-in visitor sees /account and is sent there from the sign-in pages', async ({
-    page,
-  }) => {
-    const login = await page.request.post(`${BASE_URL}/api/users/login`, {
-      data: { email, password },
+  test('a visitor cannot create an account', async ({ request }) => {
+    const created = await request.post(`${BASE_URL}/api/users`, {
+      data: { email: `e2e-${Date.now()}@example.net`, password: 'not-a-real-password-1' },
     })
-    expect(login.ok()).toBe(true)
-
-    await page.goto(`${BASE_URL}/account`)
-    await expect(page.getByRole('heading', { name: 'Account settings' })).toBeVisible()
-
-    for (const path of ['/login', '/create-account']) {
-      await page.goto(`${BASE_URL}${path}`)
-      await expect(page).toHaveURL(/\/account\?warning=/)
-    }
-  })
-
-  test('a signed-out visitor is sent from /account to /login', async ({ page }) => {
-    await page.goto(`${BASE_URL}/account`)
-    await expect(page).toHaveURL(/\/login\?warning=/)
+    expect(created.status()).toBe(403)
   })
 
   test('login sets the signed-in cookie beside the token, logout expires it', async ({
     request,
   }) => {
-    const login = await request.post(`${BASE_URL}/api/users/login`, { data: { email, password } })
+    const login = await request.post(`${BASE_URL}/api/users/login`, { data: ADMIN })
     expect(login.ok()).toBe(true)
 
     expect(setCookies(login).some((cookie) => cookie.startsWith('payload-token='))).toBe(true)

@@ -36,7 +36,7 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
   return doc?.slug ? `${url}/${doc.slug}` : url
 }
 
-// The plugins let any signed-in user write, and anyone can create an account.
+// The plugins let any signed-in user write, and an account can lack the admin role.
 const contentWriteAccess = { create: adminOnly, delete: adminOnly, update: adminOnly }
 
 export const plugins: Plugin[] = [

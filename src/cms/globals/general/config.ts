@@ -70,7 +70,7 @@ export const General: GlobalConfig = {
   label: 'Page d’accueil',
   access: {
     read: () => true,
-    // Anyone can create an account, so a signed-in user is not enough.
+    // An account can lack the admin role, so a signed-in user is not enough.
     update: adminOnly,
   },
   fields: [

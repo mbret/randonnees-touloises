@@ -67,6 +67,19 @@ export default function Page() {
             maximale de 12 mois après le dernier échange, sauf obligation légale contraire.
           </p>
 
+          <h2 id="espace-adherent">Espace adhérent</h2>
+          <p>
+            L’espace adhérent montre à chaque adhérent licencié les informations que l’association a
+            sur lui : adhésion, licence, date du certificat médical, date de naissance, téléphone,
+            adresse email et adresse postale. L’adhérent y choisit si le site peut publier sa photo,
+            son téléphone et son adresse email.
+          </p>
+          <p>
+            Pour entrer, l’adhérent saisit son adresse email et reçoit un lien. L’adresse saisie est
+            conservée deux jours au plus, afin de limiter le nombre d’envois. Un cookie technique
+            garde ensuite l’espace ouvert pendant 30 jours au plus.
+          </p>
+
           <h2 id="partage-des-donnees">Partage des données</h2>
           <p>
             Les données personnelles ne sont ni vendues ni cédées à des tiers. Elles sont uniquement
@@ -116,7 +129,7 @@ export default function Page() {
           </p>
 
           <hr />
-          <p className="text-muted-foreground text-sm">Dernière mise à jour : 28 août 2026.</p>
+          <p className="text-muted-foreground text-sm">Dernière mise à jour : 28 décembre 2026.</p>
         </div>
       </div>
     </div>

@@ -14,8 +14,8 @@ import {
 
 /**
  * The fields the sheet owns. Everything the site owns — the portrait, the three
- * publication permissions, the conseil role and rank, the animateur tick, the
- * account link — is absent by construction, so no import can reach it.
+ * publication permissions, the conseil role and rank, the animateur tick — is
+ * absent by construction, so no import can reach it.
  */
 export type SheetFields = {
   address?: string

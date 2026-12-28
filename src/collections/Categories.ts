@@ -11,7 +11,7 @@ export const Categories: CollectionConfig = {
     plural: 'Catégories',
   },
   access: {
-    // Anyone can create an account, so a signed-in user is not enough.
+    // An account can lack the admin role, so a signed-in user is not enough.
     create: adminOnly,
     delete: adminOnly,
     read: publicAccess,

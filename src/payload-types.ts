@@ -81,6 +81,7 @@ export interface Config {
     categories: Category;
     users: User;
     adherents: Adherent;
+    'sign-in-links': SignInLink;
     globalPages: GlobalPage;
     gallery: Gallery;
     contactSubmissions: ContactSubmission;
@@ -104,7 +105,6 @@ export interface Config {
   };
   collectionsJoins: {
     users: {
-      adherent: 'adherents';
       orders: 'orders';
       cart: 'carts';
       addresses: 'addresses';
@@ -126,6 +126,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     adherents: AdherentsSelect<false> | AdherentsSelect<true>;
+    'sign-in-links': SignInLinksSelect<false> | SignInLinksSelect<true>;
     globalPages: GlobalPagesSelect<false> | GlobalPagesSelect<true>;
     gallery: GallerySelect<false> | GallerySelect<true>;
     contactSubmissions: ContactSubmissionsSelect<false> | ContactSubmissionsSelect<true>;
@@ -308,7 +309,7 @@ export interface Page {
    */
   navLabel?: string | null;
   /**
-   * Classement croissant sur l’ensemble du menu. Les entrées fixes occupent 0 Recherche, 5 Programme hebdomadaire, 10 Contact, 30 À propos, 60 Conseil d’administration, 70 Équipe d’animation, 80 Trombinoscope. Sans valeur, la page se place en 100, donc après elles. Un nombre intermédiaire l’insère entre deux entrées fixes — 15 la place entre Contact et À propos — et à nombre égal elle passe devant l’entrée fixe.
+   * Classement croissant sur l’ensemble du menu. Les entrées fixes occupent 0 Recherche, 5 Programme hebdomadaire, 10 Contact, 30 À propos, 60 Conseil d’administration, 70 Équipe d’animation, 80 Trombinoscope, 90 Espace adhérent. Sans valeur, la page se place en 100, donc après elles. Un nombre intermédiaire l’insère entre deux entrées fixes — 15 la place entre Contact et À propos — et à nombre égal elle passe devant l’entrée fixe.
    */
   navOrder?: number | null;
   /**
@@ -499,11 +500,6 @@ export interface User {
   name?: string | null;
   roles?: ('admin' | 'customer')[] | null;
   password?: string | null;
-  adherent?: {
-    docs?: (number | Adherent)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   orders?: {
     docs?: (number | Order)[];
     hasNextPage?: boolean;
@@ -537,75 +533,6 @@ export interface User {
       }[]
     | null;
   collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "adherents".
- */
-export interface Adherent {
-  id: number;
-  status: 'prospect' | 'pending' | 'active' | 'lapsed' | 'former';
-  /**
-   * Renseigné lorsque l’adhérent crée un compte sur le site.
-   */
-  user?: (number | null) | User;
-  civility?: ('mme' | 'mr') | null;
-  lastName: string;
-  firstName?: string | null;
-  fullName?: string | null;
-  /**
-   * L’âge n’est pas conservé, il se déduit de cette date.
-   */
-  birthDate?: string | null;
-  household?: (number | null) | Adherent;
-  /**
-   * Peut être partagé avec un conjoint : 28 adresses couvrent 60 adhérents.
-   */
-  email?: string | null;
-  phone?: string | null;
-  streetNumber?: string | null;
-  address?: string | null;
-  postalCode?: string | null;
-  city?: string | null;
-  photo?: (number | null) | Media;
-  publicationConsent?: {
-    photo?: boolean | null;
-    phone?: boolean | null;
-    email?: boolean | null;
-  };
-  /**
-   * Sept chiffres et une lettre, par exemple 0123456A.
-   */
-  licence?: string | null;
-  /**
-   * Si la licence est prise dans un autre club.
-   */
-  licenceClub?: string | null;
-  /**
-   * La date du certificat, pas son contenu.
-   */
-  medicalCertificateDate?: string | null;
-  /**
-   * La fonction, si l’adhérent siège au conseil.
-   */
-  boardRole?: string | null;
-  /**
-   * Fait paraître l’adhérent sur la page « Équipe d’animation ». Portrait et téléphone n’y figurent qu’avec les autorisations de l’onglet « Publication ».
-   */
-  isAnimateur?: boolean | null;
-  adhesions?:
-    | {
-        season: string;
-        paidOn?: string | null;
-        amountFfr?: number | null;
-        amountClub?: number | null;
-        note?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  notes?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1425,6 +1352,71 @@ export interface ProfileCardsBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "adherents".
+ */
+export interface Adherent {
+  id: number;
+  status: 'prospect' | 'pending' | 'active' | 'lapsed' | 'former';
+  civility?: ('mme' | 'mr') | null;
+  lastName: string;
+  firstName?: string | null;
+  fullName?: string | null;
+  /**
+   * L’âge n’est pas conservé, il se déduit de cette date.
+   */
+  birthDate?: string | null;
+  household?: (number | null) | Adherent;
+  /**
+   * Ouvre l’espace adhérent : qui lit cette boîte voit cette fiche. Un couple peut partager la même adresse.
+   */
+  email?: string | null;
+  phone?: string | null;
+  streetNumber?: string | null;
+  address?: string | null;
+  postalCode?: string | null;
+  city?: string | null;
+  photo?: (number | null) | Media;
+  publicationConsent?: {
+    photo?: boolean | null;
+    phone?: boolean | null;
+    email?: boolean | null;
+  };
+  /**
+   * Sept chiffres et une lettre, par exemple 0123456A. Sans licence, pas d’espace adhérent.
+   */
+  licence?: string | null;
+  /**
+   * Si la licence est prise dans un autre club.
+   */
+  licenceClub?: string | null;
+  /**
+   * La date du certificat, pas son contenu.
+   */
+  medicalCertificateDate?: string | null;
+  /**
+   * La fonction, si l’adhérent siège au conseil.
+   */
+  boardRole?: string | null;
+  /**
+   * Fait paraître l’adhérent sur la page « Équipe d’animation ». Portrait et téléphone n’y figurent qu’avec les autorisations de l’onglet « Publication ».
+   */
+  isAnimateur?: boolean | null;
+  adhesions?:
+    | {
+        season: string;
+        paidOn?: string | null;
+        amountFfr?: number | null;
+        amountClub?: number | null;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TrombinoscopeBlock".
  */
 export interface TrombinoscopeBlock {
@@ -1564,6 +1556,18 @@ export interface Location {
    * Facultatif, une phrase courte : elle s’affiche sous le lieu à chaque sortie qui part d’ici. Ce qui vaut pour l’endroit — « se garer le long de la voie » — et non pour une sortie en particulier, qui se dit dans le détail de la sortie.
    */
   notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sign-in-links".
+ */
+export interface SignInLink {
+  id: number;
+  email: string;
+  interval: number;
+  tokenHash: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -2415,7 +2419,6 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   roles?: T;
   password?: T;
-  adherent?: T;
   orders?: T;
   cart?: T;
   addresses?: T;
@@ -2443,7 +2446,6 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface AdherentsSelect<T extends boolean = true> {
   status?: T;
-  user?: T;
   civility?: T;
   lastName?: T;
   firstName?: T;
@@ -2480,6 +2482,17 @@ export interface AdherentsSelect<T extends boolean = true> {
         id?: T;
       };
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sign-in-links_select".
+ */
+export interface SignInLinksSelect<T extends boolean = true> {
+  email?: T;
+  interval?: T;
+  tokenHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3022,7 +3035,7 @@ export interface Header {
           label: string;
         };
         /**
-         * Classement croissant sur l’ensemble du menu. Les entrées fixes occupent 0 Recherche, 5 Programme hebdomadaire, 10 Contact, 30 À propos, 60 Conseil d’administration, 70 Équipe d’animation, 80 Trombinoscope. Sans valeur, l’entrée se place en 100, donc après elles. Un nombre intermédiaire l’insère entre deux entrées fixes — 15 la place entre Contact et À propos — et à nombre égal elle passe devant l’entrée fixe.
+         * Classement croissant sur l’ensemble du menu. Les entrées fixes occupent 0 Recherche, 5 Programme hebdomadaire, 10 Contact, 30 À propos, 60 Conseil d’administration, 70 Équipe d’animation, 80 Trombinoscope, 90 Espace adhérent. Sans valeur, l’entrée se place en 100, donc après elles. Un nombre intermédiaire l’insère entre deux entrées fixes — 15 la place entre Contact et À propos — et à nombre égal elle passe devant l’entrée fixe.
          */
         navOrder?: number | null;
         id?: string | null;

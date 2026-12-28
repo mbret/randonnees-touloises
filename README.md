@@ -55,7 +55,7 @@ PAYLOAD_SECRET - used by Payload to sign secrets like JWT tokens
 
 PREVIEW_SECRET - used by Payload for secured live previews of your content
 
-SMTP_HOST, SMTP_USER, SMTP_PASS - the Amazon SES SMTP endpoint and the IAM SMTP credentials created under *SES → SMTP settings*. They send the contact page's messages to the address set in « Formulaire de contact » in the admin, from an address on `randonnees-touloises.net`, the domain verified in SES. Without them nothing is sent and emails are written to the logs instead.
+SMTP_HOST, SMTP_USER, SMTP_PASS - the Amazon SES SMTP endpoint and the IAM SMTP credentials created under *SES → SMTP settings*. They send the contact page's messages to the address set in « Formulaire de contact » in the admin, from an address on `randonnees-touloises.net`, the domain verified in SES. They also send the sign-in links of the [member space](#member-space), so SES must be allowed to write to any address (out of its sandbox). Without them nothing is sent and emails are written to the logs instead.
 
 ## Quick Start - local setup
 
@@ -99,7 +99,7 @@ See the [Collections](https://payloadcms.com/docs/configuration/collections) doc
 
 - #### Users (Authentication)
 
-  Anyone can create an account. Only an account with the `admin` role has access to the admin panel and to unpublished content. See [Access Control](#access-control) for more details.
+  Accounts are for the administration, and only an administrator can create one. A member has no account, see [Member space](#member-space). Only an account with the `admin` role has access to the admin panel and to unpublished content. See [Access Control](#access-control) for more details.
 
   For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/main/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
 
@@ -135,11 +135,22 @@ See the [Globals](https://payloadcms.com/docs/configuration/globals) docs for de
 
 Basic access control is setup to limit access to various content based based on publishing status.
 
-- `users`: Anyone can create an account. Only an account with the `admin` role can access the admin panel and create or edit content.
+- `users`: Only administrators can create an account. Only an account with the `admin` role can access the admin panel and create or edit content.
 - `posts`: Everyone can access published posts, but only administrators can create, update, or delete them.
 - `pages`: Everyone can access published pages, but only administrators can create, update, or delete them.
 
 For more details on how to extend this functionality, see the [Payload Access Control](https://payloadcms.com/docs/access-control/overview#access-control) docs.
+
+### Member space
+
+An adhérent reads their fiche at `/account`, and chooses what the site may publish. The code is in `src/members`.
+
+- There is no password. At `/login`, the member types the e-mail address that the club has for them, and the site sends them a link. The link works once, for one hour. An address gets one link in five minutes and ten in a day at most.
+- Without SMTP credentials no e-mail leaves, and `next dev` writes each link to its console.
+- Only an address on a fiche with a licence number gets a link. The page gives the same answer for any other address.
+- The link opens a session of 30 days, in a signed cookie. Each request looks the fiches up again, so the access ends when the address or the licence number goes.
+- A member is not a Payload user. The admin panel and the REST API do not know the cookie.
+- Two adhérents who share an address share one member space, and see both fiches.
 
 ## Layout Builder
 
