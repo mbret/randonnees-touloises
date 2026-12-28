@@ -24,7 +24,7 @@ const sheetRow = (overrides: Record<string, string> = {}): Record<string, string
   return {
     ...row,
     Civilité: 'Mr',
-    Licence: '0947011C',
+    Licence: '0123456A',
     Nom: 'BRET',
     Prénom: 'Pascal',
     'Date\nnaissance': '22/12/1952',
@@ -53,8 +53,8 @@ describe('reading the club’s spreadsheet conventions', () => {
   })
 
   it('pads the one licence that lost its leading zero', () => {
-    expect(sheetLicence('077439W')).toBe('0077439W')
-    expect(sheetLicence('0947011C')).toBe('0947011C')
+    expect(sheetLicence('012345B')).toBe('0012345B')
+    expect(sheetLicence('0123456A')).toBe('0123456A')
     expect(sheetLicence('')).toBeUndefined()
   })
 
@@ -196,7 +196,7 @@ const existing = (overrides: Partial<ExistingAdherent> = {}): ExistingAdherent =
   id: 1,
   lastName: 'BRET',
   licenceClub: 'Rando Toul',
-  licence: '0947011C',
+  licence: '0123456A',
   phone: '0612345678',
   ...overrides,
 })
@@ -256,12 +256,12 @@ describe('planning a sync', () => {
   /** Rule 3: absence is not an instruction. */
   it('reports an adhérent the file does not mention, and plans nothing for them', () => {
     const plan = buildPlan({
-      existing: [existing(), existing({ id: 2, lastName: 'MARTIN', licence: '1866501R' })],
+      existing: [existing(), existing({ id: 2, lastName: 'MARTIN', licence: '1234567C' })],
       rows: [sheetRow()],
       season: SEASON,
     })
 
-    expect(plan.absent).toEqual([{ id: 2, licence: '1866501R', name: 'MARTIN Pascal' }])
+    expect(plan.absent).toEqual([{ id: 2, licence: '1234567C', name: 'MARTIN Pascal' }])
     expect(plan.updates).toHaveLength(0)
     expect(plan.creates).toHaveLength(0)
   })
@@ -356,10 +356,10 @@ describe('a licence that is not a licence', () => {
 
   /** The sheet's one short value is a lost leading zero, not a malformed licence. */
   it('still pads the value that only lost its leading zero', () => {
-    const plan = buildPlan({ existing: [], rows: [sheetRow({ Licence: '077439W' })], season: SEASON })
+    const plan = buildPlan({ existing: [], rows: [sheetRow({ Licence: '012345B' })], season: SEASON })
 
     expect(plan.rejected).toHaveLength(0)
-    expect(plan.creates[0].licence).toBe('0077439W')
+    expect(plan.creates[0].licence).toBe('0012345B')
   })
 })
 
@@ -426,7 +426,7 @@ describe('the write each plan carries', () => {
       email: 'pascal@example.net',
       firstName: 'Pascal',
       lastName: 'BRET',
-      licence: '0947011C',
+      licence: '0123456A',
       licenceClub: 'Rando Toul',
       medicalCertificateDate: undefined,
       phone: '0612345678',
@@ -455,23 +455,24 @@ describe('the write each plan carries', () => {
 
 describe('an address the collection would refuse', () => {
   /**
-   * Row 167 of the club's export reads `agnès.mirault@outlook.fr`. An accented
-   * mailbox is one Payload refuses and Outlook does not hand out, so the accent
+   * One row of the club's export had an accent in its mailbox, as in
+   * `hélène.durand@example.org`. An accented mailbox is one that Payload refuses
+   * and that the mail providers do not hand out, so the accent
    * comes off — and the report says so, because it is a correction.
    */
   it('takes the accents off the mailbox and reports it', () => {
-    const mapped = mapSheetRow(sheetRow({ Mail: 'Agnès.Mirault@outlook.fr' }), 167)
+    const mapped = mapSheetRow(sheetRow({ Mail: 'Hélène.Durand@example.org' }), 12)
 
     if (mapped.outcome !== 'mapped') throw new Error('expected a mapped row')
 
-    expect(mapped.fields.email).toBe('agnes.mirault@outlook.fr')
+    expect(mapped.fields.email).toBe('helene.durand@example.org')
     expect(mapped.notes).toEqual([
-      'E-mail corrigé, accents retirés : Agnès.Mirault@outlook.fr → agnes.mirault@outlook.fr',
+      'E-mail corrigé, accents retirés : Hélène.Durand@example.org → helene.durand@example.org',
     ])
   })
 
   it('does not remark on an address that needed no accents taken off', () => {
-    const mapped = mapSheetRow(sheetRow({ Mail: 'Agnes.Mirault@outlook.fr' }), 167)
+    const mapped = mapSheetRow(sheetRow({ Mail: 'Helene.Durand@example.org' }), 12)
 
     if (mapped.outcome !== 'mapped') throw new Error('expected a mapped row')
 
@@ -480,7 +481,7 @@ describe('an address the collection would refuse', () => {
 
   /** An accented domain is a different domain, not a typo of one. */
   it('leaves the domain as written, and so refuses an accented one', () => {
-    expect(sheetEmail('agnes@outlöok.fr')).toBeUndefined()
+    expect(sheetEmail('helene@exämple.org')).toBeUndefined()
     expect(sheetEmail('élodie.bérard@example.net')).toBe('elodie.berard@example.net')
   })
 
@@ -490,12 +491,12 @@ describe('an address the collection would refuse', () => {
    * Payload's `email` field rejected, and the whole import failed on it.
    */
   it('is left empty and reported rather than repaired into nonsense', () => {
-    const mapped = mapSheetRow(sheetRow({ Mail: 'renee@orange.fr    ???' }), 77)
+    const mapped = mapSheetRow(sheetRow({ Mail: 'marie@example.org    ???' }), 13)
 
     if (mapped.outcome !== 'mapped') throw new Error('expected a mapped row')
 
     expect(mapped.fields.email).toBeUndefined()
-    expect(mapped.notes).toContain('E-mail non importé, illisible : renee@orange.fr    ???')
+    expect(mapped.notes).toContain('E-mail non importé, illisible : marie@example.org    ???')
   })
 
   /** The genuine typo — a space inside the address — is still closed up. */
@@ -522,7 +523,7 @@ describe('an address the collection would refuse', () => {
   it('leaves a stored address alone when the sheet’s is unusable', () => {
     const plan = buildPlan({
       existing: [existing()],
-      rows: [sheetRow({ Mail: 'renee@orange.fr ???' })],
+      rows: [sheetRow({ Mail: 'marie@example.org ???' })],
       season: SEASON,
     })
 
@@ -539,16 +540,16 @@ describe('an address the collection would refuse', () => {
   it('reports the query even when there is nothing to change', () => {
     const plan = buildPlan({
       existing: [existing()],
-      rows: [sheetRow({ Mail: 'renee@orange.fr ???' })],
+      rows: [sheetRow({ Mail: 'marie@example.org ???' })],
       season: SEASON,
     })
 
     expect(plan.remarks).toEqual([
       {
-        licence: '0947011C',
+        licence: '0123456A',
         line: 2,
         name: 'BRET Pascal',
-        notes: ['E-mail non importé, illisible : renee@orange.fr ???'],
+        notes: ['E-mail non importé, illisible : marie@example.org ???'],
       },
     ])
   })
@@ -557,14 +558,14 @@ describe('an address the collection would refuse', () => {
 describe('reading a telephone number', () => {
   /** Stored as a string with its separators taken out, and nothing else done. */
   it('takes the separators out and leaves the digits', () => {
-    expect(sheetPhone('06 15 10 59 93')).toBe('0615105993')
-    expect(sheetPhone('06.15.10.59.93')).toBe('0615105993')
-    expect(sheetPhone('06-15-10-59-93')).toBe('0615105993')
+    expect(sheetPhone('06 39 98 12 34')).toBe('0639981234')
+    expect(sheetPhone('06.39.98.12.34')).toBe('0639981234')
+    expect(sheetPhone('06-39-98-12-34')).toBe('0639981234')
   })
 
   /** A string and not digits, so that the international form survives at all. */
   it('keeps the plus of an international number', () => {
-    expect(sheetPhone('+33 6 15 10 59 93')).toBe('+33615105993')
+    expect(sheetPhone('+33 6 39 98 12 34')).toBe('+33639981234')
     expect(sheetPhone('+32 475 12 34 56')).toBe('+32475123456')
   })
 

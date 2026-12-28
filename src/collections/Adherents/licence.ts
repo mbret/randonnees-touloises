@@ -1,5 +1,5 @@
 /**
- * A licence number is seven digits and a check letter — « 0947011C ». The whole
+ * A licence number is seven digits and a check letter — « 0123456A ». The whole
  * of the club's roster follows it; the one exception in the sheet is a value
  * short its leading zero rather than a different format.
  */
@@ -37,5 +37,5 @@ export const validateLicence = (value: unknown): string | true => {
 
   if (typeof value === 'string' && LICENCE_PATTERN.test(value)) return true
 
-  return 'Un numéro de licence s’écrit sept chiffres puis une lettre, par exemple 0947011C.'
+  return 'Un numéro de licence s’écrit sept chiffres puis une lettre, par exemple 0123456A.'
 }

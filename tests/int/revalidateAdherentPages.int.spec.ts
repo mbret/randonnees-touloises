@@ -139,7 +139,7 @@ describe('an edited fiche', () => {
   })
 
   it('leaves the pages alone for what no card draws', async () => {
-    await change(fiche({ address: '3 place de la République', licence: '0947011C' }), fiche())
+    await change(fiche({ address: '3 place de la République', licence: '0123456A' }), fiche())
 
     expect(find).not.toHaveBeenCalled()
     expect(revalidatePath).not.toHaveBeenCalled()

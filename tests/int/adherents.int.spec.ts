@@ -38,8 +38,8 @@ describe('what a licence field stores', () => {
   })
 
   it('leaves a real licence alone, minus any stray spaces', () => {
-    expect(normaliseLicence('0947011C')).toBe('0947011C')
-    expect(normaliseLicence(' 0947011C ')).toBe('0947011C')
+    expect(normaliseLicence('0123456A')).toBe('0123456A')
+    expect(normaliseLicence(' 0123456A ')).toBe('0123456A')
   })
 
   it('passes through what is not a string, null included', () => {
@@ -48,8 +48,8 @@ describe('what a licence field stores', () => {
   })
 
   it('accepts seven digits and a check letter', () => {
-    expect(validateLicence('0947011C')).toBe(true)
-    expect(validateLicence('1866501R')).toBe(true)
+    expect(validateLicence('0123456A')).toBe(true)
+    expect(validateLicence('1234567C')).toBe(true)
   })
 
   /** A person exists before the FFRandonnée has issued them anything. */
@@ -61,8 +61,8 @@ describe('what a licence field stores', () => {
 
   it('rejects a number that is the wrong shape', () => {
     // The sheet's one malformed value: short a leading zero.
-    expect(validateLicence('077439W')).toEqual(expect.any(String))
+    expect(validateLicence('012345B')).toEqual(expect.any(String))
     expect(validateLicence('09470110')).toEqual(expect.any(String))
-    expect(validateLicence('0947011c')).toEqual(expect.any(String))
+    expect(validateLicence('0123456a')).toEqual(expect.any(String))
   })
 })

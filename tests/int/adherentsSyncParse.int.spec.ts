@@ -12,19 +12,19 @@ const withValues = (values: Partial<Record<(typeof SHEET_COLUMNS)[number], strin
 
 describe('reading the export as a file', () => {
   it('reads a header whose cells wrap across lines', () => {
-    const parsed = parseSheet(`${header}\n${withValues({ Licence: '0947011C', Nom: 'BRET' })}\n`)
+    const parsed = parseSheet(`${header}\n${withValues({ Licence: '0123456A', Nom: 'BRET' })}\n`)
 
     if (!parsed.ok) throw new Error(parsed.error)
 
     expect(parsed.rows).toHaveLength(1)
     // The header cell really does contain a newline in the club's file.
     expect(parsed.rows[0]['Date\nnaissance']).toBe('')
-    expect(parsed.rows[0].Licence).toBe('0947011C')
+    expect(parsed.rows[0].Licence).toBe('0123456A')
   })
 
   /** The file ends with a newline; that trailing line is not a member. */
   it('does not read the trailing newline as an empty member', () => {
-    const parsed = parseSheet(`${header}\n${withValues({ Licence: '0947011C', Nom: 'BRET' })}\n\n`)
+    const parsed = parseSheet(`${header}\n${withValues({ Licence: '0123456A', Nom: 'BRET' })}\n\n`)
 
     if (!parsed.ok) throw new Error(parsed.error)
 
@@ -56,7 +56,7 @@ describe('reading the export as a file', () => {
 
   it('accepts a value carrying a comma inside quotes', () => {
     const row = SHEET_COLUMNS.map((column) =>
-      column === 'Adresse' ? '"12, rue des Cordeliers"' : column === 'Licence' ? '0947011C' : '',
+      column === 'Adresse' ? '"12, rue des Cordeliers"' : column === 'Licence' ? '0123456A' : '',
     ).join(',')
 
     const parsed = parseSheet(`${header}\n${row}\n`)

@@ -33,7 +33,7 @@ const fiche = (firstName: string, lastName: string, overrides: Doc = {}): Doc =>
     firstName,
     id,
     lastName,
-    phone: '0610538781',
+    phone: '0639985678',
     photo: media(100 + id),
     publicationConsent: { email: false, phone: true, photo: true },
     ...overrides,
@@ -136,7 +136,7 @@ describe('what each card shows', () => {
 
     const [laurent, tuaillon] = await getAnimationTeam()
 
-    expect(laurent?.contactLinks).toEqual([{ id: 'phone', type: 'phone', value: '06 10 53 87 81' }])
+    expect(laurent?.contactLinks).toEqual([{ id: 'phone', type: 'phone', value: '06 39 98 56 78' }])
     expect(tuaillon?.contactLinks).toBeUndefined()
     expect(tuaillon?.media).toBeDefined()
   })
