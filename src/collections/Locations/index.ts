@@ -48,7 +48,7 @@ export const Locations: CollectionConfig<'locations'> = {
     plural: 'Lieux de départ',
   },
   access: {
-    // Anyone can create an account, so a signed-in user is not enough.
+    // An account can lack the admin role, so a signed-in user is not enough.
     create: adminOnly,
     delete: adminOnly,
     // Read by the agenda, which queries as the public would.

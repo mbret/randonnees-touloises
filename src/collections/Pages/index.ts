@@ -35,7 +35,7 @@ export const Pages: CollectionConfig<'pages'> = {
     plural: 'Pages',
   },
   /**
-   * Anyone can create an account, so a signed-in user is not enough.
+   * An account can lack the admin role, so a signed-in user is not enough.
    *
    * The `profileCards` block also needs it. It reads the adhérents that a page
    * names with the access check off, so only an administrator may name them.

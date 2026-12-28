@@ -211,10 +211,10 @@ export const AdherentsSyncScreen: React.FC = () => {
        * choose a file rather than in a note afterwards.
        */}
       <Banner type="error">
-        <strong>Le fichier fait autorité sur les coordonnées.</strong> Si un adhérent a modifié son
-        téléphone, son e-mail ou son adresse depuis son compte, l’import écrasera sa modification
-        par ce que dit le fichier. Le rapport montre chaque changement, champ par champ : relisez-le
-        avant de confirmer.
+        <strong>Le fichier fait autorité sur les coordonnées.</strong> L’import écrase ce que vous
+        avez corrigé à la main sur une fiche par ce que dit le fichier. Une nouvelle adresse e-mail
+        donne l’accès à l’espace adhérent à qui lit cette boîte. Le rapport montre chaque
+        changement, champ par champ : relisez-le avant de confirmer.
       </Banner>
 
       <div style={{ alignItems: 'flex-end', display: 'flex', gap: '1rem', margin: '1.5rem 0' }}>

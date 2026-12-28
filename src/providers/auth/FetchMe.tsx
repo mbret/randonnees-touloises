@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { useAuth } from './useAuth'
 
 export const FetchMe = () => {
-  const { setUser, setStatus } = useAuth()
+  const { setUser } = useAuth()
 
   useEffect(() => {
     const fetchMe = async () => {
@@ -28,7 +28,6 @@ export const FetchMe = () => {
           /* The token expired or was cleared without a logout: stop asking. */
           if (!meUser) clearSignedInCookie()
           setUser(meUser || null)
-          setStatus(meUser ? 'loggedIn' : undefined)
         } else {
           throw new Error('An error occurred while fetching your account.')
         }
@@ -39,7 +38,7 @@ export const FetchMe = () => {
     }
 
     void fetchMe()
-  }, [setStatus, setUser])
+  }, [setUser])
 
   return null
 }

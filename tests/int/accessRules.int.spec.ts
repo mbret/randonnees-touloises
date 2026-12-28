@@ -35,23 +35,21 @@ const allowedTo = async (access: object, operations: string[], role?: Role) => {
   return operations.filter((_, index) => results[index])
 }
 
-/** Anyone can create an account, so each entry here is a decision, not a default. */
+/** An account can lack the admin role, so each entry here is a decision, not a default. */
 const CUSTOMER_WRITES: Record<string, string[]> = {
   addresses: ['create', 'delete', 'update'],
-  adherents: ['update'],
   carts: ['create', 'delete', 'update'],
   'form-submissions': ['create'],
   // Payload sets the rules of its own collections, and the config cannot change them.
   'payload-locked-documents': ['create', 'delete', 'update'],
   'payload-migrations': ['create', 'delete', 'update'],
   'payload-preferences': ['create', 'delete', 'update'],
-  users: ['create', 'update'],
+  users: ['update'],
 }
 
 const VISITOR_WRITES: Record<string, string[]> = {
   carts: ['create'],
   'form-submissions': ['create'],
-  users: ['create'],
 }
 
 const EDITORIAL = [

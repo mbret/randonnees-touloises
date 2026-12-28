@@ -1,12 +1,8 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 
-const BASE_URL = 'http://localhost:3000'
+import { ADMIN } from './admin'
 
-/** Only an administrator edits the footer. `scripts/create-local-user.ts` creates this one. */
-const ADMIN = {
-  email: process.env.SEED_EMAIL || 'admin@example.com',
-  password: process.env.SEED_PASSWORD || 'local-admin-password',
-}
+const BASE_URL = 'http://localhost:3000'
 
 /** An uploaded file that a footer link points at, as an editor links a PDF. */
 const FILE_PATH = '/api/media/file/reglement-interieur.pdf'
@@ -16,6 +12,7 @@ const FILE_PATH = '/api/media/file/reglement-interieur.pdf'
  * nothing, and for a file a download of the whole file.
  */
 const isNeverPrefetched = (pathname: string) =>
+  pathname === '/account' ||
   pathname === '/search' ||
   pathname === '/admin' ||
   pathname.startsWith('/admin/') ||

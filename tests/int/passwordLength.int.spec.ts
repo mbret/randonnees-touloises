@@ -7,7 +7,7 @@ let payload: Payload
 
 const email = `password-length-${Date.now()}@example.net`
 
-describe('password length at sign-up', () => {
+describe('password length of a new account', () => {
   beforeAll(async () => {
     payload = await getPayload({ config: await config })
   })

@@ -33,6 +33,7 @@ import * as migration_20261227_103402_event_members_only from './20261227_103402
 import * as migration_20261227_105721_payload_3_97_schema from './20261227_105721_payload_3_97_schema';
 import * as migration_20261227_111555_event_page_content from './20261227_111555_event_page_content';
 import * as migration_20261227_111833_event_animateurs from './20261227_111833_event_animateurs';
+import * as migration_20261228_134830_member_space from './20261228_134830_member_space';
 
 export const migrations = [
   {
@@ -208,6 +209,11 @@ export const migrations = [
   {
     up: migration_20261227_111833_event_animateurs.up,
     down: migration_20261227_111833_event_animateurs.down,
-    name: '20261227_111833_event_animateurs'
+    name: '20261227_111833_event_animateurs',
+  },
+  {
+    up: migration_20261228_134830_member_space.up,
+    down: migration_20261228_134830_member_space.down,
+    name: '20261228_134830_member_space',
   },
 ];

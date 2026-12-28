@@ -10,11 +10,11 @@ export const authConditionField: SelectField = {
       value: 'always',
     },
     {
-      label: 'Connecté seulement',
+      label: 'Connecté à l’administration seulement',
       value: 'loggedIn',
     },
     {
-      label: 'Déconnecté seulement',
+      label: 'Non connecté à l’administration seulement',
       value: 'loggedOut',
     },
   ],

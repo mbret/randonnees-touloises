@@ -30,16 +30,9 @@ export const STATIC_ROUTES = [
 
 /**
  * Pages deliberately left out: the members' area and the forms that lead into it
- * have nothing a crawler can reach, `/logout` is an action rather than a page,
- * and `robots.ts` keeps crawlers off `/search`.
+ * have nothing a crawler can reach, and `robots.ts` keeps crawlers off `/search`.
  */
-export const UNINDEXED_ROUTES = [
-  '/account',
-  '/create-account',
-  '/login',
-  '/logout',
-  '/search',
-] as const
+export const UNINDEXED_ROUTES = ['/account', '/login', '/login/link', '/search'] as const
 
 /**
  * Pages whose addresses come from a document, so no list here can name them.

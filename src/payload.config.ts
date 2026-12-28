@@ -16,6 +16,7 @@ import { Locations } from './collections/Locations'
 import { OutingCategories } from './collections/OutingCategories'
 import { Users } from './collections/Users'
 import { Adherents } from './collections/Adherents'
+import { SignInLinks } from './collections/SignInLinks'
 import { Footer } from './Footer/config'
 import { Header } from './cms/globals/header/config'
 import { plugins } from './plugins'
@@ -194,6 +195,7 @@ export default buildConfig({
     Categories,
     Users,
     Adherents,
+    SignInLinks,
     GlobalPages,
     GalleriesConfig,
     ContactSubmissions,

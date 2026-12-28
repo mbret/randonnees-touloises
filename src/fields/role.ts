@@ -22,7 +22,7 @@ export const roleField: SelectField = {
       value: 'admin',
     },
     {
-      label: 'Adhérent',
+      label: 'Sans accès à l’administration',
       value: 'customer',
     },
   ],

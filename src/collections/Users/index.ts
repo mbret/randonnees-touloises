@@ -1,6 +1,5 @@
 import type { CollectionConfig } from 'payload'
 
-import { publicAccess } from '@/access/publicAccess'
 import { adminOnly } from '@/access/adminOnly'
 import { adminOrSelf } from '@/access/adminOrSelf'
 import { checkRole } from '@/access/utilities'
@@ -22,7 +21,8 @@ export const Users: CollectionConfig = {
   },
   access: {
     admin: ({ req: { user } }) => checkRole(['admin'], user),
-    create: publicAccess,
+    // Accounts are for the administration. A member has none, see `src/members`.
+    create: adminOnly,
     delete: adminOnly,
     read: adminOrSelf,
     // Payload's default lets any signed-in user unlock an account.
@@ -53,7 +53,7 @@ export const Users: CollectionConfig = {
       label: 'Nom',
     },
     roleField,
-    /* Payload validates this override at sign-up, update and reset. Virtual: it gets no column. */
+    /* Payload validates this override at creation, update and reset. Virtual: it gets no column. */
     {
       name: 'password',
       type: 'text',
@@ -61,26 +61,6 @@ export const Users: CollectionConfig = {
       hidden: true,
       validate: validatePasswordLength,
       virtual: true,
-    },
-    /**
-     * The adhérent this account belongs to, if the club has a row for them.
-     *
-     * A join rather than a stored column: `adherents.user` is the one place the
-     * link lives, and it is unique there, so this resolves to at most one
-     * document. Not creatable from here either — an adhérent is someone the
-     * club has written down, which is the secretary's act and not a consequence
-     * of somebody signing up.
-     */
-    {
-      name: 'adherent',
-      type: 'join',
-      label: 'Fiche adhérent',
-      collection: 'adherents',
-      on: 'user',
-      admin: {
-        allowCreate: false,
-        defaultColumns: ['fullName', 'status', 'licence'],
-      },
     },
     {
       name: 'orders',

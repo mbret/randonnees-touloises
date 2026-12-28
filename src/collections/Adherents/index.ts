@@ -2,10 +2,10 @@ import type { CollectionConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
-import { adminOrLinkedUser } from '@/access/adminOrLinkedUser'
 
 import { normaliseLicence, validateLicence } from './licence'
 import { normalisePhone } from './phone'
+import { ADHERENT_STATUSES } from './status'
 import { fillFullName } from './hooks/fillFullName'
 import {
   revalidateAdherentPages,
@@ -17,28 +17,12 @@ import { syncEndpoint } from './sync/endpoint'
  * Everyone the club knows: the adhérents, which includes the conseil
  * d'administration and the animateurs rather than listing them apart.
  *
- * Deliberately *not* the `users` collection, though it was the obvious place to
- * look. Two facts about the club's own list decide it. Its 276 rows share only
- * 233 e-mail addresses — 28 addresses cover 60 people, households answering on
- * one mailbox — and 11 people have none at all, while a Payload auth collection
- * needs one unique address per document; a fifth of the roster simply cannot be
- * represented as distinct users. And the median age is 71, so the club will not
- * be trading its sheet for a login page any time soon. `users` stays what it is
- * — credentials and the ecommerce customer — and points here through `user`.
+ * Deliberately *not* the `users` collection: couples share a mailbox and a few
+ * people have none, while an auth collection needs one address per document.
  *
- * Which also settles where a member's own details live: here, not there. No
- * field is stored in both collections, so a member editing their telephone in
- * the espace adhérent edits this document directly and there is nothing to keep
- * in step. The single deliberate overlap is `email`, because logging in needs an
- * address and the FFRandonnée needs one to write to.
- *
- * Nothing reconciles those two addresses yet. When something does it has to run
- * login → adhérent, so that what the secretary declares to the federation
- * follows what the member actually uses; that wants an `afterChange` on `users`
- * writing with `overrideAccess`, and a database to test it against. Until then a
- * member who changes their login address through `AccountForm` leaves this
- * `email` behind — which costs nothing while no adhérent is linked to a user,
- * as none is, and is why it is a follow-up rather than a hole in this change.
+ * A member is not a user at all. The member space (`src/members`) trusts whoever
+ * proves the mailbox, and reads every licensed fiche that carries its address
+ * (`memberFiches`), through the Local API. So a couple shares one space.
  *
  * Read access is closed even though three pages publish parts of it. /board,
  * /animation-team and /trombinoscope are prerendered, so they read through the
@@ -56,8 +40,8 @@ export const Adherents: CollectionConfig<'adherents'> = {
   access: {
     create: adminOnly,
     delete: adminOnly,
-    read: adminOrLinkedUser,
-    update: adminOrLinkedUser,
+    read: adminOnly,
+    update: adminOnly,
   },
   admin: {
     components: {
@@ -102,33 +86,8 @@ export const Adherents: CollectionConfig<'adherents'> = {
         position: 'sidebar',
       },
       defaultValue: 'prospect',
-      options: [
-        { label: 'À l’essai', value: 'prospect' },
-        { label: 'Renouvellement attendu', value: 'pending' },
-        { label: 'À jour', value: 'active' },
-        { label: 'Non renouvelé', value: 'lapsed' },
-        { label: 'Ancien adhérent', value: 'former' },
-      ],
+      options: ADHERENT_STATUSES,
       required: true,
-    },
-    /**
-     * The account, when there is one. Optional and unique: most of the roster
-     * has none, and no account belongs to two people.
-     */
-    {
-      name: 'user',
-      type: 'relationship',
-      label: 'Compte',
-      relationTo: 'users',
-      unique: true,
-      access: {
-        create: adminOnlyFieldAccess,
-        update: adminOnlyFieldAccess,
-      },
-      admin: {
-        description: 'Renseigné lorsque l’adhérent crée un compte sur le site.',
-        position: 'sidebar',
-      },
     },
     {
       type: 'tabs',
@@ -250,8 +209,15 @@ export const Adherents: CollectionConfig<'adherents'> = {
                   label: 'E-mail',
                   admin: {
                     description:
-                      'Peut être partagé avec un conjoint : 28 adresses couvrent 60 adhérents.',
+                      'Ouvre l’espace adhérent : qui lit cette boîte voit cette fiche. Un couple peut partager la même adresse.',
                     width: '50%',
+                  },
+                  hooks: {
+                    // The address that a member types is compared in lower case.
+                    beforeValidate: [
+                      ({ value }) =>
+                        typeof value === 'string' ? value.trim().toLowerCase() : value,
+                    ],
                   },
                 },
                 {
@@ -374,7 +340,8 @@ export const Adherents: CollectionConfig<'adherents'> = {
                     update: adminOnlyFieldAccess,
                   },
                   admin: {
-                    description: 'Sept chiffres et une lettre, par exemple 0123456A.',
+                    description:
+                      'Sept chiffres et une lettre, par exemple 0123456A. Sans licence, pas d’espace adhérent.',
                     placeholder: '0123456A',
                     width: '50%',
                   },

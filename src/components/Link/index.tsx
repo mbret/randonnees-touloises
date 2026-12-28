@@ -40,8 +40,9 @@ type CMSLinkType = {
  *
  * `/search` reads `searchParams`, so it is rendered per request, and with no
  * `loading.tsx` above it a prefetch of it fetches nothing the click can use.
+ * `/account` reads the session cookie, so the same holds for it.
  */
-const neverPrefetched = new Set(['/search'])
+const neverPrefetched = new Set(['/account', '/search'])
 
 /**
  * Paths that are not pages of this app, so a link to one reloads the whole page
